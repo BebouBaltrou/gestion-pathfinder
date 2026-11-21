@@ -32,7 +32,11 @@ pub fn args_vente_objet(
     prix: Option<String>,
 ) -> Result<(Id, Payeur, Montant), String> {
     let payeur = payeur(beneficiaire)?;
-    let prix = prix_choisi(prix, prix_vente_objet(etat, id))?;
+    // Sans valeur au livre, le prix par défaut est 0 po, sauf si le joueur saisit un montant.
+    let prix = prix_choisi(
+        prix,
+        Some(prix_vente_objet(etat, id).unwrap_or(Montant::pc(0))),
+    )?;
     Ok((id, payeur, prix))
 }
 

@@ -150,7 +150,7 @@ export function FicheObjet(props: {
             >
               Vendre
             </button>
-            {!o.prixVente && <span className="doux">Pas de valeur au livre : saisissez le prix.</span>}
+            {!o.prixVente && <span className="doux">Pas de valeur au livre : 0 po par défaut, saisissez un prix sinon.</span>}
           </div>
         )}
         {confirmer ? (
