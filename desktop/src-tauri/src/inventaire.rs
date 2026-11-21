@@ -35,6 +35,25 @@ pub fn inventaire_commande(s: S, commande: Commande, message: String) -> Retour 
     session(&s).executer_inventaires(vec![commande], &message)
 }
 
+/// Vend un objet de l'inventaire à un PJ ou une localité ; `prix` vide : la moitié de la valeur.
+#[tauri::command]
+pub fn vendre_objet_inventaire(
+    s: S,
+    id: Id,
+    beneficiaire: vues::biens::Cible,
+    prix: Option<String>,
+) -> Retour {
+    let mut x = session(&s);
+    let Some(args) = x.avec_etat(|e| vi::args_vente_objet(e, id, &beneficiaire, prix.clone()))
+    else {
+        return Retour::erreur("Aucune campagne ouverte");
+    };
+    match args {
+        Ok((id, payeur, prix)) => x.vendre_objet_inventaire(id, payeur, prix, "Objet vendu"),
+        Err(message) => Retour::erreur(&message),
+    }
+}
+
 fn conteneur_illimite() -> Conteneur {
     Conteneur {
         capacite: None,

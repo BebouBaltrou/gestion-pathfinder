@@ -86,6 +86,7 @@ function nouvelObjet(racine: InventaireVue, base: Base, quantite: number, parent
     capacite: null,
     contenuCompte: true,
     valeurUnite: { pc: base.pc, texte: `${base.pc} pc` },
+    prixVente: { pc: Math.floor((base.pc * quantite) / 2), texte: `${Math.floor((base.pc * quantite) / 2)} pc` },
     note: "",
     source: "Exemple",
     colle: false,
@@ -318,7 +319,11 @@ export function simulerInventaire(cmd: string, args?: Record<string, unknown>): 
   }
   switch (cmd) {
     case "page_inventaire": {
-      const page: PageInventaire = { inventaires, emplacements: EMPLACEMENTS, sansInventaire };
+      const payeurs = [
+        { cible: { genre: "personnage" as const, id: 1 }, libelle: "Compte de Lyra (100 po)" },
+        { cible: { genre: "localite" as const, id: 1 }, libelle: "Trésorerie de Sandpoint (0 po)" },
+      ];
+      const page: PageInventaire = { inventaires, emplacements: EMPLACEMENTS, sansInventaire, payeurs };
       return Promise.resolve(structuredClone(page));
     }
     case "catalogue_objets": {

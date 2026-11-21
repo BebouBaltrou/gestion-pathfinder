@@ -265,6 +265,24 @@ impl Session {
         self.executer_avec(succes, |c, r| c.executer_inventaires(commandes, r))
     }
 
+    /// Vend un objet de l'inventaire d'un personnage. Refusé pendant un combat.
+    pub fn vendre_objet_inventaire(
+        &mut self,
+        id: inventaire::Id,
+        beneficiaire: campagne::modele::Payeur,
+        prix: domaine::Montant,
+        succes: &str,
+    ) -> Retour {
+        if self.combat.is_some() {
+            return Retour::erreur(
+                "Un combat est en cours : terminez-le (validation ou abandon) avant toute autre action",
+            );
+        }
+        self.executer_avec(succes, |c, r| {
+            c.vendre_objet_inventaire(id, beneficiaire, prix, r)
+        })
+    }
+
     fn executer_avec(
         &mut self,
         succes: &str,

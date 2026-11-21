@@ -34,7 +34,7 @@ import type {
   Montee,
   RegleInfo,
 } from "./fiche-types";
-import type { CommandeInventaire, ModeleObjetVue, PageInventaire } from "./inventaire-types";
+import type { ChoixPayeur, CommandeInventaire, ModeleObjetVue, PageInventaire } from "./inventaire-types";
 import { simulerInventaire } from "./mock-inventaire";
 import { simulerNotes } from "./mock-notes";
 import type { CritereNotes, FiltreChrono, GenreNote, LigneChrono, NoteVue, PageNotes } from "./notes-types";
@@ -769,6 +769,8 @@ export const api = {
   typesObjets: () => appeler<string[]>("types_objets"),
   inventaireCommande: (commande: CommandeInventaire, message: string) =>
     appeler<Retour>("inventaire_commande", { commande, message }),
+  vendreObjetInventaire: (id: number, beneficiaire: ChoixPayeur["cible"], prix: string | null) =>
+    appeler<Retour>("vendre_objet_inventaire", { id, beneficiaire, prix }),
   creerInventairePersonnage: (pj: number) => appeler<Retour>("creer_inventaire_personnage", { pj }),
   ajouterObjetCatalogue: (dans: number, modele: string, quantite: number) =>
     appeler<Retour>("ajouter_objet_catalogue", { dans, modele, quantite }),

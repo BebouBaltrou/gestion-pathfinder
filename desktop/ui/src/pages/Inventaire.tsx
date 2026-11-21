@@ -173,7 +173,7 @@ export function Inventaire({ outils }: { outils: Outils }) {
               </div>
 
               {choisi ? (
-                <FicheObjet objet={choisi} objets={objets} racine={inventaire.racine} emplacements={page.emplacements} cmd={cmd} onNote={(id, note) => outils.agir(api.noterObjet(id, note))} />
+                <FicheObjet objet={choisi} objets={objets} racine={inventaire.racine} emplacements={page.emplacements} cmd={cmd} onNote={(id, note) => outils.agir(api.noterObjet(id, note))} payeurs={page.payeurs} onVendre={(id, beneficiaire, prix) => outils.agir(api.vendreObjetInventaire(id, beneficiaire, prix))} />
               ) : (
                 <aside className="fiche-objet vide">
                   <p className="doux">Choisissez un objet pour voir sa fiche, l'équiper, le ranger ou le jeter. Glissez un objet sur un conteneur pour l'y ranger.</p>

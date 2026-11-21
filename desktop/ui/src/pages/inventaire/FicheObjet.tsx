@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { nomDuType, type CommandeInventaire, type EmplacementVue, type ObjetVue } from "../../inventaire-types";
+import { nomDuType, type ChoixPayeur, type CommandeInventaire, type EmplacementVue, type ObjetVue } from "../../inventaire-types";
 
 export type Contenant = { id: number; nom: string };
 
@@ -9,20 +9,25 @@ export function FicheObjet(props: {
   objets: ObjetVue[];
   racine: number;
   emplacements: EmplacementVue[];
+  payeurs: ChoixPayeur[];
   cmd: (c: CommandeInventaire, message: string) => void;
   onNote: (id: number, note: string) => void;
+  onVendre: (id: number, beneficiaire: ChoixPayeur["cible"], prix: string | null) => void;
 }) {
-  const { objet: o, objets, racine, emplacements, cmd, onNote } = props;
+  const { objet: o, objets, racine, emplacements, payeurs, cmd, onNote, onVendre } = props;
   const [note, setNote] = useState(o.note);
   const [vers, setVers] = useState(String(racine));
   const [part, setPart] = useState("1");
   const [confirmer, setConfirmer] = useState(false);
+  const [benef, setBenef] = useState("");
+  const [prixVente, setPrixVente] = useState("");
 
   useEffect(() => {
     setVers(String(o.parent ?? racine));
     setPart("1");
     setNote(o.note);
     setConfirmer(false);
+    setPrixVente("");
   }, [o.id, o.parent, o.note, racine]);
 
   // Où on peut le ranger : l'inventaire et les conteneurs, sauf lui-même et ce qu'il contient.
@@ -116,6 +121,38 @@ export function FicheObjet(props: {
           <input type="checkbox" checked={o.colle} onChange={(e) => cmd({ DefinirColle: { id: o.id, colle: e.target.checked } }, e.target.checked ? "Objet maudit : collé" : "Objet décollé")} />
           Objet maudit (collé : on ne peut plus le retirer)
         </label>
+        {!o.colle && (
+          <div className="ligne-action">
+            <span>Vendre pour</span>
+            <input
+              className="champ mini"
+              type="text"
+              aria-label="Prix de vente"
+              placeholder={o.prixVente?.texte ?? "prix"}
+              value={prixVente}
+              onChange={(e) => setPrixVente(e.target.value)}
+            />
+            <select className="champ" aria-label="Qui reçoit l'argent" value={benef} onChange={(e) => setBenef(e.target.value)}>
+              <option value="">Compte ou trésorerie</option>
+              {payeurs.map((p) => (
+                <option key={`${p.cible.genre}-${p.cible.id}`} value={`${p.cible.genre}-${p.cible.id}`}>
+                  {p.libelle}
+                </option>
+              ))}
+            </select>
+            <button
+              className="bouton"
+              disabled={!benef}
+              onClick={() => {
+                const p = payeurs.find((x) => `${x.cible.genre}-${x.cible.id}` === benef);
+                if (p) onVendre(o.id, p.cible, prixVente.trim() || null);
+              }}
+            >
+              Vendre
+            </button>
+            {!o.prixVente && <span className="doux">Pas de valeur au livre : saisissez le prix.</span>}
+          </div>
+        )}
         {confirmer ? (
           <div className="ligne-action">
             <span>Jeter définitivement ?</span>

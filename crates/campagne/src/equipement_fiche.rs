@@ -11,8 +11,9 @@
 
 use crate::etat::{Consequence, Erreur, Etat};
 use crate::evenements::Evenement;
-use crate::modele::IdPersonnage;
+use crate::modele::{IdPersonnage, Payeur};
 use crate::Campagne;
+use domaine::Montant;
 use fiches::equipement::{Equipement, ObjetMagique};
 use fiches::journal::{EmplacementProtection, EvenementFiche};
 use fiches::Referentiel as ReferentielFiches;
@@ -181,6 +182,44 @@ impl Campagne {
         };
         self.executer(evenement, r)
     }
+
+    /// Vend un objet de l'inventaire : l'objet sort de l'inventaire (et de la fiche s'il était
+    /// porté), `beneficiaire` reçoit `prix`. Un seul bloc annulable.
+    pub fn vendre_objet_inventaire(
+        &mut self,
+        id: Id,
+        beneficiaire: Payeur,
+        prix: Montant,
+        r: &Referentiel,
+    ) -> Result<Vec<Consequence>, Erreur> {
+        let mut apres = self.etat(r).clone();
+        let retrait = Evenement::Inventaire(Commande::Retirer { id });
+        apres.appliquer(&retrait, r)?;
+        let vente = Evenement::ObjetInventaireVendu {
+            id,
+            beneficiaire,
+            prix,
+        };
+        apres.appliquer(&vente, r)?;
+        let mut evenements = vec![retrait];
+        evenements.extend(synchronisation(&apres));
+        evenements.push(vente);
+        self.executer(
+            Evenement::Groupe {
+                libelle: "Objet vendu".to_string(),
+                evenements,
+            },
+            r,
+        )
+    }
+}
+
+/// Prix proposé pour vendre un objet de l'inventaire : la moitié de sa valeur, pour tout le lot
+/// (Manuel, « La revente du butin »). `None` si le livre ne donne pas de valeur à l'objet.
+pub fn prix_vente_objet(etat: &Etat, id: Id) -> Option<Montant> {
+    let e = etat.inventaire.exemplaire(id).ok()?;
+    let valeur = etat.inventaire.modele(e.modele.as_deref()?)?.valeur?;
+    Some(Montant::pc(valeur.pc * i64::from(e.quantite) / 2))
 }
 
 #[cfg(test)]
@@ -289,6 +328,52 @@ mod tests {
         assert_eq!(c.etat(&r).inventaire.equipement_de(1).len(), 3);
         c.retablir();
         assert_eq!(equipement(&mut c, &r, pj).objets_magiques.len(), 1);
+    }
+
+    #[test]
+    fn vendre_un_objet_le_retire_et_credite_le_beneficiaire() {
+        let (mut c, r, pj) = campagne();
+        // Épée longue (15 po au livre) : la moitié, 7,5 po.
+        assert_eq!(prix_vente_objet(c.etat(&r), 4), Some(Montant::pc(750)));
+        assert_eq!(prix_vente_objet(c.etat(&r), 1), None);
+        let avant = c.etat(&r).personnages[&pj].compte;
+        c.vendre_objet_inventaire(4, Payeur::Personnage(pj), Montant::pc(750), &r)
+            .unwrap();
+        assert!(c.etat(&r).inventaire.exemplaire(4).is_err());
+        assert_eq!(c.etat(&r).personnages[&pj].compte, avant + Montant::pc(750));
+        // Annuler rend l'objet et l'argent.
+        c.annuler();
+        assert!(c.etat(&r).inventaire.exemplaire(4).is_ok());
+        assert_eq!(c.etat(&r).personnages[&pj].compte, avant);
+    }
+
+    #[test]
+    fn vendre_un_objet_porte_le_retire_de_la_fiche() {
+        let (mut c, r, pj) = campagne();
+        c.executer_inventaire(
+            Commande::Equiper {
+                id: 2,
+                emplacement: "corps".into(),
+            },
+            &r,
+        )
+        .unwrap();
+        assert!(equipement(&mut c, &r, pj).armure.is_some());
+        let prix = prix_vente_objet(c.etat(&r), 2).unwrap();
+        c.vendre_objet_inventaire(2, Payeur::Personnage(pj), prix, &r)
+            .unwrap();
+        assert_eq!(equipement(&mut c, &r, pj).armure, None);
+    }
+
+    #[test]
+    fn un_prix_negatif_ne_vend_rien() {
+        let (mut c, r, pj) = campagne();
+        let avant = c.etat(&r).personnages[&pj].compte;
+        assert!(c
+            .vendre_objet_inventaire(3, Payeur::Personnage(pj), Montant::pc(-5), &r)
+            .is_err());
+        assert!(c.etat(&r).inventaire.exemplaire(3).is_ok());
+        assert_eq!(c.etat(&r).personnages[&pj].compte, avant);
     }
 
     #[test]

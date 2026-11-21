@@ -408,6 +408,13 @@ pub enum Evenement {
         beneficiaire: Payeur,
         prix: Montant,
     },
+    /// Vente d'un objet de l'inventaire : `beneficiaire` reçoit `prix`. L'objet sort de
+    /// l'inventaire par un événement d'inventaire joint dans le même groupe.
+    ObjetInventaireVendu {
+        id: inventaire::Id,
+        beneficiaire: Payeur,
+        prix: Montant,
+    },
     /// Réglage du salaire d'un gestionnaire affecté à plusieurs établissements :
     /// `false` = payé une fois par jour (défaut, PC-06), `true` = une fois par affectation.
     ReglageSalaireGestionnaire {

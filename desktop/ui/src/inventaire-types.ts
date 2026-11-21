@@ -16,6 +16,8 @@ export type ObjetVue = {
   capacite: PoidsVue | null;
   contenuCompte: boolean;
   valeurUnite: Somme | null;
+  /** Prix proposé pour vendre le lot (moitié de la valeur) ; null sans valeur au livre. */
+  prixVente: Somme | null;
   note: string;
   source: string;
   colle: boolean;
@@ -41,10 +43,14 @@ export type InventaireVue = {
 export type EmplacementVue = { id: string; zone: string; nom: string; capacite: number };
 export type PersonnageVue = { id: number; nom: string };
 
+/** Qui reçoit le produit d'une vente : compte d'un PJ ou trésorerie d'une localité. */
+export type ChoixPayeur = { cible: { genre: "localite" | "personnage"; id: number }; libelle: string };
+
 export type PageInventaire = {
   inventaires: InventaireVue[];
   emplacements: EmplacementVue[];
   sansInventaire: PersonnageVue[];
+  payeurs: ChoixPayeur[];
 };
 
 export type ModeleObjetVue = {

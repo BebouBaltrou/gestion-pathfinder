@@ -108,7 +108,7 @@ fn detenteur(c: &Cible) -> Result<DetenteurMonture, String> {
     }
 }
 
-fn payeur(c: &Cible) -> Result<Payeur, String> {
+pub(crate) fn payeur(c: &Cible) -> Result<Payeur, String> {
     match c.genre {
         GenreCible::Localite => Ok(Payeur::Localite(IdLocalite(c.id))),
         GenreCible::Personnage => Ok(Payeur::Personnage(IdPersonnage(c.id))),
@@ -1006,7 +1006,10 @@ fn avec_inventaire(achat: Evenement, type_id: &str, ref_id: String, libelle: &st
 }
 
 /// Prix saisi, ou à défaut celui du catalogue ; sans l'un ni l'autre, l'utilisateur doit le saisir.
-fn prix_choisi(saisi: Option<String>, catalogue: Option<Montant>) -> Result<Montant, String> {
+pub(crate) fn prix_choisi(
+    saisi: Option<String>,
+    catalogue: Option<Montant>,
+) -> Result<Montant, String> {
     match saisi
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())

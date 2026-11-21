@@ -515,6 +515,14 @@ impl Etat {
                     .appliquer(commande)
                     .map_err(Erreur::Inventaire)?;
             }
+            ObjetInventaireVendu {
+                beneficiaire, prix, ..
+            } => {
+                if prix.est_negatif() {
+                    return Err(Erreur::MontantNonPositif);
+                }
+                self.crediter(*beneficiaire, *prix)?;
+            }
             PersonnageDeplace { id, vers } => {
                 if let Some(l) = vers {
                     self.localite(*l)?;

@@ -314,6 +314,7 @@ impl Campagne {
             PartisanNote { maitre, .. } => format!("Note d'un partisan de {}", pj(maitre)),
             PartisanRetire { maitre, .. } => format!("{} retire un partisan", pj(maitre)),
             Inventaire(_) => "Opération sur l'inventaire".to_string(),
+            ObjetInventaireVendu { prix, .. } => format!("Objet de l'inventaire vendu ({prix})"),
             Notes(c) => match c {
                 notes::Commande::Creer { titre, texte, .. } => {
                     format!("Note ajoutée : {}", if titre.is_empty() { texte } else { titre })

@@ -857,6 +857,7 @@ fn main() {
             inventaire::catalogue_objets,
             inventaire::types_objets,
             inventaire::inventaire_commande,
+            inventaire::vendre_objet_inventaire,
             inventaire::creer_inventaire_personnage,
             inventaire::ajouter_objet_catalogue,
             inventaire::ajouter_conteneur,

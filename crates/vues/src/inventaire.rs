@@ -1,12 +1,14 @@
 //! Pages Inventaire et Équipement : ce que l'interface montre, calculé à partir de l'état de la
 //! campagne. Les poids, capacités et emplacements viennent du moteur (`crates/inventaire`).
 
+use crate::biens::{payeur, prix_choisi, ChoixCible, Cible, GenreCible};
 use crate::Somme;
 use campagne::catalogue_inventaire::catalogue_complet;
-use campagne::equipement_fiche::{personnage_de_ref, PROPRIETAIRE_PERSONNAGE};
+use campagne::equipement_fiche::{personnage_de_ref, prix_vente_objet, PROPRIETAIRE_PERSONNAGE};
 use campagne::etat::Etat;
+use campagne::modele::Payeur;
 use domaine::Montant;
-use inventaire::{Id, Modele, Registre};
+use inventaire::{Id, Modele};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -17,6 +19,21 @@ pub struct PageInventaire {
     pub emplacements: Vec<EmplacementVue>,
     /// Personnages qui n'ont pas encore d'inventaire.
     pub sans_inventaire: Vec<PersonnageVue>,
+    /// Qui peut recevoir le produit d'une vente : comptes des PJ et trésoreries des localités.
+    pub payeurs: Vec<ChoixCible>,
+}
+
+/// Vente d'un objet : arguments du moteur à partir de ce que l'interface envoie. `prix` vide :
+/// la moitié de la valeur de l'objet (Manuel, « La revente du butin »), modifiable.
+pub fn args_vente_objet(
+    etat: &Etat,
+    id: Id,
+    beneficiaire: &Cible,
+    prix: Option<String>,
+) -> Result<(Id, Payeur, Montant), String> {
+    let payeur = payeur(beneficiaire)?;
+    let prix = prix_choisi(prix, prix_vente_objet(etat, id))?;
+    Ok((id, payeur, prix))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -105,6 +122,8 @@ pub struct ObjetVue {
     pub capacite: Option<PoidsVue>,
     pub contenu_compte: bool,
     pub valeur_unite: Option<Somme>,
+    /// Prix proposé pour vendre le lot (moitié de la valeur) ; `None` sans valeur au livre.
+    pub prix_vente: Option<Somme>,
     pub note: String,
     pub source: String,
     pub colle: bool,
@@ -174,7 +193,8 @@ fn proprietaire_lisible(etat: &Etat, type_id: &str, ref_id: &str) -> String {
     format!("{type_id} {ref_id}")
 }
 
-fn objet_vue(registre: &Registre, id: Id, equipe: &BTreeMap<Id, Vec<String>>) -> Option<ObjetVue> {
+fn objet_vue(etat: &Etat, id: Id, equipe: &BTreeMap<Id, Vec<String>>) -> Option<ObjetVue> {
+    let registre = &etat.inventaire;
     let e = registre.exemplaire(id).ok()?;
     let modele = e.modele.as_ref().and_then(|m| registre.modele(m));
     let contenu = e
@@ -197,6 +217,7 @@ fn objet_vue(registre: &Registre, id: Id, equipe: &BTreeMap<Id, Vec<String>>) ->
             .map(|c| PoidsVue::de(c.0)),
         contenu_compte: e.conteneur.as_ref().is_none_or(|c| c.contenu_compte),
         valeur_unite: modele.and_then(|m| m.valeur).map(Somme::from),
+        prix_vente: prix_vente_objet(etat, id).map(Somme::from),
         note: e.note.clone(),
         source: modele.map(|m| m.source.clone()).unwrap_or_default(),
         colle: e.colle,
@@ -232,7 +253,7 @@ pub fn page_inventaire(etat: &Etat) -> PageInventaire {
             .exemplaires()
             .map(|e| e.id)
             .filter(|id| registre.racine_de(*id) == Ok(racine) && *id != racine)
-            .filter_map(|id| objet_vue(registre, id, &equipe))
+            .filter_map(|id| objet_vue(etat, id, &equipe))
             .collect();
         let valeur: Montant = objets
             .iter()
@@ -260,6 +281,24 @@ pub fn page_inventaire(etat: &Etat) -> PageInventaire {
         });
     }
     PageInventaire {
+        payeurs: etat
+            .localites
+            .values()
+            .map(|l| ChoixCible {
+                cible: Cible {
+                    genre: GenreCible::Localite,
+                    id: l.id.0,
+                },
+                libelle: format!("Trésorerie de {} ({})", l.nom, l.tresorerie),
+            })
+            .chain(etat.personnages.values().map(|p| ChoixCible {
+                cible: Cible {
+                    genre: GenreCible::Personnage,
+                    id: p.id.0,
+                },
+                libelle: format!("Compte de {} ({})", p.nom, p.compte),
+            }))
+            .collect(),
         inventaires,
         emplacements: registre
             .regles_emplacements()
