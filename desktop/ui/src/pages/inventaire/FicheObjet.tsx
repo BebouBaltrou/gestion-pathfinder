@@ -3,6 +3,9 @@ import { nomDuType, type ChoixPayeur, type CommandeInventaire, type EmplacementV
 
 export type Contenant = { id: number; nom: string };
 
+/** Prix d'une vente : la moitié (calcul du moteur), le plein prix du lot, ou un montant saisi. */
+type ModeVente = "moitie" | "plein" | "perso";
+
 /** Fiche d'un objet : détail, propriétés, historique de provenance et boutons d'action. */
 export function FicheObjet(props: {
   objet: ObjetVue;
@@ -21,6 +24,7 @@ export function FicheObjet(props: {
   const [confirmer, setConfirmer] = useState(false);
   const [benef, setBenef] = useState("");
   const [prixVente, setPrixVente] = useState("");
+  const [mode, setMode] = useState<ModeVente>("moitie");
 
   useEffect(() => {
     setVers(String(o.parent ?? racine));
@@ -28,6 +32,7 @@ export function FicheObjet(props: {
     setNote(o.note);
     setConfirmer(false);
     setPrixVente("");
+    setMode("moitie");
   }, [o.id, o.parent, o.note, racine]);
 
   // Où on peut le ranger : l'inventaire et les conteneurs, sauf lui-même et ce qu'il contient.
@@ -124,14 +129,21 @@ export function FicheObjet(props: {
         {!o.colle && (
           <div className="ligne-action">
             <span>Vendre pour</span>
-            <input
-              className="champ mini"
-              type="text"
-              aria-label="Prix de vente"
-              placeholder={o.prixVente?.texte ?? "prix"}
-              value={prixVente}
-              onChange={(e) => setPrixVente(e.target.value)}
-            />
+            <select className="champ" aria-label="Prix de vente" value={mode} onChange={(e) => setMode(e.target.value as ModeVente)}>
+              <option value="moitie">Moitié du prix{o.prixVente ? ` (${o.prixVente.texte})` : ""}</option>
+              <option value="plein">Plein prix{o.valeurLot ? ` (${o.valeurLot.texte})` : ""}</option>
+              <option value="perso">Prix personnalisé</option>
+            </select>
+            {mode === "perso" && (
+              <input
+                className="champ mini"
+                type="text"
+                aria-label="Montant personnalisé"
+                placeholder="ex. 50 po"
+                value={prixVente}
+                onChange={(e) => setPrixVente(e.target.value)}
+              />
+            )}
             <select className="champ" aria-label="Qui reçoit l'argent" value={benef} onChange={(e) => setBenef(e.target.value)}>
               <option value="">Compte ou trésorerie</option>
               {payeurs.map((p) => (
@@ -142,15 +154,18 @@ export function FicheObjet(props: {
             </select>
             <button
               className="bouton"
-              disabled={!benef}
+              disabled={!benef || (mode === "perso" && !prixVente.trim()) || (mode === "plein" && !o.valeurLot)}
               onClick={() => {
                 const p = payeurs.find((x) => `${x.cible.genre}-${x.cible.id}` === benef);
-                if (p) onVendre(o.id, p.cible, prixVente.trim() || null);
+                if (!p) return;
+                // Moitié : le moteur calcule. Plein prix : la valeur du lot. Personnalisé : le montant saisi.
+                const prix = mode === "moitie" ? null : mode === "plein" ? (o.valeurLot?.texte ?? null) : prixVente.trim();
+                onVendre(o.id, p.cible, prix);
               }}
             >
               Vendre
             </button>
-            {!o.prixVente && <span className="doux">Pas de valeur au livre : 0 po par défaut, saisissez un prix sinon.</span>}
+            {!o.prixVente && mode === "moitie" && <span className="doux">Pas de valeur au livre : 0 po par défaut.</span>}
           </div>
         )}
         {confirmer ? (

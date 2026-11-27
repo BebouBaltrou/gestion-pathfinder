@@ -18,6 +18,8 @@ export type ObjetVue = {
   valeurUnite: Somme | null;
   /** Prix proposé pour vendre le lot (moitié de la valeur) ; null sans valeur au livre. */
   prixVente: Somme | null;
+  /** Valeur du lot entier (plein prix) ; null sans valeur au livre. */
+  valeurLot: Somme | null;
   note: string;
   source: string;
   colle: boolean;

@@ -40,6 +40,24 @@ pub fn args_vente_objet(
     Ok((id, payeur, prix))
 }
 
+#[cfg(test)]
+mod tests_vente {
+    use domaine::Montant;
+
+    #[test]
+    fn le_texte_d_une_somme_se_relit_comme_un_montant() {
+        // L'interface renvoie le texte affiché : il doit redonner le même montant.
+        for pc in [0, 1, 250, 1500, 1234] {
+            let texte = Montant::pc(pc).to_string();
+            assert_eq!(
+                Montant::depuis_texte(&texte),
+                Some(Montant::pc(pc)),
+                "{texte}"
+            );
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
@@ -128,6 +146,8 @@ pub struct ObjetVue {
     pub valeur_unite: Option<Somme>,
     /// Prix proposé pour vendre le lot (moitié de la valeur) ; `None` sans valeur au livre.
     pub prix_vente: Option<Somme>,
+    /// Valeur du lot entier (plein prix) ; `None` sans valeur au livre.
+    pub valeur_lot: Option<Somme>,
     pub note: String,
     pub source: String,
     pub colle: bool,
@@ -222,6 +242,9 @@ fn objet_vue(etat: &Etat, id: Id, equipe: &BTreeMap<Id, Vec<String>>) -> Option<
         contenu_compte: e.conteneur.as_ref().is_none_or(|c| c.contenu_compte),
         valeur_unite: modele.and_then(|m| m.valeur).map(Somme::from),
         prix_vente: prix_vente_objet(etat, id).map(Somme::from),
+        valeur_lot: modele
+            .and_then(|m| m.valeur)
+            .map(|v| Somme::from(Montant::pc(v.pc * i64::from(e.quantite)))),
         note: e.note.clone(),
         source: modele.map(|m| m.source.clone()).unwrap_or_default(),
         colle: e.colle,

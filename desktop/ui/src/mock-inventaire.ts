@@ -87,6 +87,7 @@ function nouvelObjet(racine: InventaireVue, base: Base, quantite: number, parent
     contenuCompte: true,
     valeurUnite: { pc: base.pc, texte: `${base.pc} pc` },
     prixVente: { pc: Math.floor((base.pc * quantite) / 2), texte: `${Math.floor((base.pc * quantite) / 2)} pc` },
+    valeurLot: { pc: base.pc * quantite, texte: `${base.pc * quantite} pc` },
     note: "",
     source: "Exemple",
     colle: false,
