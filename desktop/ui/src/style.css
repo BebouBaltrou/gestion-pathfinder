@@ -638,3 +638,29 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .palette, .palette-voile { animation: none; }
 }
+
+/* ----------------------------------------------------------------- bandeau Groupe (v2) */
+.bandeau-groupe {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 8px 18px;
+  background: var(--fond-barre); border-bottom: 1px solid var(--bord); font-size: 14px;
+}
+.groupe-pj { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.groupe-nom {
+  background: none; border: 0; padding: 0; cursor: pointer; font: 700 15px var(--police); color: var(--texte-fort);
+}
+.groupe-nom:hover { color: var(--or); text-decoration: underline; }
+.groupe-pv { display: inline-flex; align-items: baseline; gap: 4px; }
+.groupe-pv small { color: var(--texte-doux); }
+.groupe-jauge { align-self: center; width: 64px; height: 7px; border-radius: 4px; background: var(--carte-2); overflow: hidden; margin-right: 4px; }
+.groupe-jauge i { display: block; height: 100%; border-radius: 4px; background: var(--vert); transition: width var(--transition); }
+.groupe-jauge.moyen i { background: var(--orange); }
+.groupe-jauge.bas i { background: var(--rouge); }
+.groupe-ca { color: var(--texte-doux); }
+.groupe-ca strong { color: var(--texte); }
+.groupe-etat {
+  font: 600 13px var(--police); padding: 2px 9px; border-radius: 999px; cursor: pointer;
+  color: var(--rouge); background: color-mix(in srgb, var(--rouge) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rouge) 40%, transparent);
+}
+.groupe-etat:hover { background: color-mix(in srgb, var(--rouge) 22%, transparent); }
+.groupe-masquer { height: 28px; font-size: 13px; }

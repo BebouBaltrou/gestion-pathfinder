@@ -27,6 +27,7 @@ import { Organigramme } from "./pages/Organigramme";
 import { Statistiques } from "./pages/Statistiques";
 import { Palette, type ActionPalette } from "./composants/Palette";
 import { HoteConfirmation } from "./composants/Confirmation";
+import { BandeauGroupe, bandeauVisible, CLE_BANDEAU } from "./composants/BandeauGroupe";
 import { EVENEMENT_REGLE, type DemandeLien } from "./lien-interne";
 
 export type Page =
@@ -96,6 +97,15 @@ export function App() {
   const [panneauNotes, setPanneauNotes] = useState(false);
   // Palette Ctrl+K : null = fermée, sinon la recherche de départ
   const [palette, setPalette] = useState<string | null>(null);
+  const [groupeVisible, setGroupeVisibleBrut] = useState(bandeauVisible);
+  const setGroupeVisible = useCallback((v: boolean) => {
+    setGroupeVisibleBrut(v);
+    try {
+      window.localStorage.setItem(CLE_BANDEAU, v ? "oui" : "non");
+    } catch {
+      /* choix gardé jusqu'à la fermeture */
+    }
+  }, []);
   const [notifs, setNotifs] = useState<Notification[]>([]);
   const prochain = useRef(1);
 
@@ -216,6 +226,7 @@ export function App() {
         { id: "retablir", titre: "Rétablir", raccourci: "Ctrl+Y", icone: "retablir", desactivee: !entete.peutRetablir || bloque, executer: () => agir(api.retablir()) },
         { id: "notes", titre: panneauNotes ? "Fermer le panneau de notes" : "Ouvrir le panneau de notes", raccourci: "Alt+N", icone: "notes", executer: () => setPanneauNotes((v) => !v) },
         { id: "simuler", titre: "Simuler (essayer sans enregistrer)", icone: "fiole", desactivee: !!etat.simulation, executer: () => agir(api.simulation("demarrer")) },
+        { id: "groupe", titre: groupeVisible ? "Masquer le bandeau du groupe" : "Afficher le bandeau du groupe", sous: "PV, CA et états des PJ en aventure, sur toutes les pages", icone: "personnages", executer: () => setGroupeVisible(!groupeVisible) },
         { id: "plein-ecran", titre: "Plein écran", raccourci: "F11", icone: "parametres", executer: () => api.basculerPleinEcran() },
       ]
     : [];
@@ -330,6 +341,10 @@ export function App() {
             <span className="espace" />
             <button className="bouton principal" onClick={() => setPage("aventure")}>Retourner au combat</button>
           </div>
+        )}
+
+        {entete && groupeVisible && pageActive !== "aventure" && (
+          <BandeauGroupe outils={outils} onMasquer={() => setGroupeVisible(false)} />
         )}
 
         {etat.simulation && (

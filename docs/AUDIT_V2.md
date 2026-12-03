@@ -100,8 +100,8 @@ marqué « règle à sourcer ».
 | # | Idée | Inspiration | Pour le joueur | Effort |
 |---|---|---|---|---|
 | 1 | **Recherche globale Ctrl+K** : pages, PJ, notes, sorts, dons, états avec fiche et source | Foundry, AoN | Répondre à « que fait *Lenteur* ? » en 2 s, même en combat | S — **fait en V2 test** |
-| 2 | **Bandeau « Groupe » épinglé** : PV, CA, états de chaque PJ, visible sur toutes les pages | D&D Beyond | Plus besoin d'aller sur la page Aventure pour voir qui va mal | S |
-| 3 | **Bulles de règles au survol** : état ou action survolé → texte et source | AoN, Pathbuilder | Comprendre un état sans quitter la carte de combat | S (s'appuie sur 1) |
+| 2 | **Bandeau « Groupe » épinglé** : PV, CA, états de chaque PJ, visible sur toutes les pages | D&D Beyond | Plus besoin d'aller sur la page Aventure pour voir qui va mal | S — **fait en V2 test** |
+| 3 | **Bulles de règles au survol** : état ou action survolé → texte et source | AoN, Pathbuilder | Comprendre un état sans quitter la carte de combat | S (s'appuie sur 1) — **amorcé : clic sur un état du bandeau** |
 | 4 | **Lanceur de dés intégré**, en option à côté de la saisie de dés physiques, avec historique | Roll20, Fight Club | Jets de sorts et de soins calculés d'un clic | M |
 | 5 | **Mode « table »** : textes ≥ 14 px, jauges agrandies, boutons d'action plus grands | — | Lisible sur une tablette posée sur la table | S |
 | 6 | **Préparation des sorts du jour** avec listes enregistrées | Pathbuilder | Prêtre, druide, magicien prêts en 30 s | M — règle à sourcer pour le grimoire |
@@ -154,6 +154,9 @@ Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de ve
   - Clavier : ↑ ↓ pour choisir, Entrée pour ouvrir, Échap pour fermer.
 - **Liens de notes** `[[sort:Slow|Lenteur]]`, `[[don:Power Attack]]`, `[[etat:bleed]]` : un clic
   ouvre la fiche de la règle ; `[[pj:2]]` ouvre la fiche du personnage.
+- **Bandeau « Groupe »** sous la barre du haut, pendant une aventure et sur toutes les pages sauf
+  Aventure : nom, jauge de PV, CA, santé et états de chaque PJ. Un clic sur un état ouvre son
+  texte du Manuel ; un clic sur un nom ouvre la page Aventure. Masquable (et réaffichable par Ctrl+K).
 - **Raccourcis** Alt+1 Aventure, Alt+2 Tableau de bord, Alt+3 Personnages, Alt+4 Inventaire,
   Alt+5 Notes. La dernière page ouverte est retrouvée au lancement suivant.
 - **Confirmations dans le style de l'application** (supprimer une campagne, un PJ, une localité,
@@ -181,5 +184,5 @@ Aucune règle de jeu ajoutée ni modifiée : on cherche dans les textes du livre
 - **Installer les « Build Tools » de Visual Studio** (charge de travail « Développement Desktop
   en C++ ») sur le PC permettrait de compiler et tester le cœur en local, et de lancer
   `npx tauri dev`. Sans eux, seule la compilation GitHub fonctionne.
-- Ordre conseillé pour la suite : bandeau Groupe (2) → bulles de règles (3) → mode table (5)
+- Ordre conseillé pour la suite : bulles de règles (3) → mode table (5)
   → fiabilité 1 à 3 → lanceur de dés (4) → résumé de séance (7).
