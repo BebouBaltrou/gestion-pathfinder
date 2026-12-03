@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api } from "../api";
+import { dispositionEnregistree, enregistrerDisposition, type Disposition } from "../navigation";
 
 export const THEMES: { id: string; nom: string; sous: string; couleurs: string[] }[] = [
   { id: "carnet", nom: "Carnet de voyage", sous: "Clair, papier et encre sépia (par défaut)", couleurs: ["#f3ead6", "#faf3e2", "#8c2f1f", "#9a6b12"] },
@@ -105,6 +106,11 @@ export function Apparence() {
       /* sans stockage, le choix ne dure que jusqu'à la fermeture */
     }
   };
+  const [disposition, setDisposition] = useState<Disposition>(dispositionEnregistree);
+  const choisirDisposition = (d: Disposition) => {
+    setDisposition(d);
+    enregistrerDisposition(d);
+  };
   const [lecture, setLecture] = useState(() => document.documentElement.dataset.lecture === "table");
   const choisirLecture = (table: boolean) => {
     setLecture(table);
@@ -177,6 +183,19 @@ export function Apparence() {
             {e.nom}
           </button>
         ))}
+      </div>
+      <h2>Disposition</h2>
+      <p className="doux">
+        « Espaces » range les pages par usage (Ce soir, Table, Héros, Domaines, Chronique, Bibliothèque) dans la barre du
+        haut ; « Classique » garde la longue barre latérale d'origine.
+      </p>
+      <div className="segments" role="radiogroup" aria-label="Disposition">
+        <button role="radio" aria-checked={disposition === "espaces"} className={disposition === "espaces" ? "actif" : ""} onClick={() => choisirDisposition("espaces")}>
+          Espaces (nouvelle)
+        </button>
+        <button role="radio" aria-checked={disposition === "classique"} className={disposition === "classique" ? "actif" : ""} onClick={() => choisirDisposition("classique")}>
+          Classique (barre latérale)
+        </button>
       </div>
       <h2>Lecture à la table</h2>
       <p className="doux">

@@ -29,14 +29,18 @@ import { Palette, type ActionPalette } from "./composants/Palette";
 import { HoteConfirmation } from "./composants/Confirmation";
 import { BandeauGroupe, bandeauVisible, CLE_BANDEAU } from "./composants/BandeauGroupe";
 import { EVENEMENT_REGLE, type DemandeLien } from "./lien-interne";
+import { BarreEspaces } from "./composants/BarreEspaces";
+import { Accueil } from "./pages/Accueil";
+import { AnimatePresence, motion } from "motion/react";
+import { dispositionEnregistree, ESPACES, espaceDe, EVENEMENT_DISPOSITION, type Disposition } from "./navigation";
 
 export type Page =
-  | "tableau" | "statistiques" | "aventure" | "recettes" | "historique" | "notes"
+  | "accueil" | "tableau" | "statistiques" | "aventure" | "recettes" | "historique" | "notes"
   | "localites" | "batiments" | "organisations" | "gestionnaires" | "biens" | "organigramme" | "personnages" | "inventaire"
   | "referentiel" | "points" | "parametres" | "campagnes" | "modeles";
 
 const NAVIGATION: { titre: string; pages: [Page, string][] }[] = [
-  { titre: "Table de jeu", pages: [["aventure", "Aventure et combat"]] },
+  { titre: "Table de jeu", pages: [["accueil", "Ce soir"], ["aventure", "Aventure et combat"]] },
   { titre: "Campagne", pages: [["tableau", "Tableau de bord"], ["statistiques", "Statistiques"], ["recettes", "Recettes"], ["notes", "Notes"], ["historique", "Historique"]] },
   {
     titre: "Domaines",
@@ -49,9 +53,6 @@ export const NOMS_PAGES: Record<Page, string> = Object.fromEntries(
   NAVIGATION.flatMap((g) => g.pages),
 ) as Record<Page, string>;
 
-/** Pages favorites, ouvertes par Alt+1 à Alt+5. */
-const FAVORITES: Page[] = ["aventure", "tableau", "personnages", "inventaire", "notes"];
-
 // La dernière page ouverte est retrouvée au lancement suivant (sur cet ordinateur).
 const CLE_PAGE = "gestion-pathfinder.page";
 const TOUTES_PAGES = NAVIGATION.flatMap((g) => g.pages.map(([id]) => id));
@@ -59,9 +60,9 @@ const TOUTES_PAGES = NAVIGATION.flatMap((g) => g.pages.map(([id]) => id));
 function pageEnregistree(): Page {
   try {
     const p = window.localStorage.getItem(CLE_PAGE) as Page | null;
-    return p && TOUTES_PAGES.includes(p) ? p : "tableau";
+    return p && TOUTES_PAGES.includes(p) ? p : "accueil";
   } catch {
-    return "tableau";
+    return "accueil";
   }
 }
 
@@ -94,6 +95,25 @@ export function App() {
     }
   }, []);
   const [version, setVersion] = useState(0);
+  // Disposition (espaces ou barre latérale classique) et dernière page de chaque espace
+  const [disposition, setDisposition] = useState<Disposition>(dispositionEnregistree);
+  useEffect(() => {
+    const changer = (e: Event) => setDisposition((e as CustomEvent<Disposition>).detail);
+    window.addEventListener(EVENEMENT_DISPOSITION, changer);
+    return () => window.removeEventListener(EVENEMENT_DISPOSITION, changer);
+  }, []);
+  const dernieres = useRef<Record<string, Page>>({});
+  useEffect(() => {
+    const e = espaceDe(page);
+    if (e) dernieres.current[e.id] = page;
+  }, [page]);
+  const allerEspace = useCallback(
+    (id: string) => {
+      const e = ESPACES.find((x) => x.id === id);
+      if (e) setPage(dernieres.current[id] ?? e.pages[0][0]);
+    },
+    [setPage],
+  );
   const [panneauNotes, setPanneauNotes] = useState(false);
   // Palette Ctrl+K : null = fermée, sinon la recherche de départ
   const [palette, setPalette] = useState<string | null>(null);
@@ -182,9 +202,9 @@ export function App() {
         setPanneauNotes((v) => !v);
         return;
       }
-      if (e.altKey && !e.ctrlKey && /^[1-5]$/.test(e.key)) {
+      if (e.altKey && !e.ctrlKey && /^[1-6]$/.test(e.key)) {
         e.preventDefault();
-        setPage(FAVORITES[Number(e.key) - 1]);
+        allerEspace(ESPACES[Number(e.key) - 1].id);
         return;
       }
       const cible = e.target as HTMLElement | null;
@@ -201,7 +221,7 @@ export function App() {
     };
     window.addEventListener("keydown", clavier);
     return () => window.removeEventListener("keydown", clavier);
-  }, [agir, setPage]);
+  }, [agir, allerEspace]);
 
   const fermerPalette = useCallback(() => setPalette(null), []);
 
@@ -231,8 +251,71 @@ export function App() {
       ]
     : [];
 
+  // Outils du jour (recherche, date, notes, annuler, rétablir, simulation, temps) : communs aux deux dispositions.
+  const outilsBarre = entete && (
+    <>
+          <button
+            className="bouton bouton-recherche"
+            title="Chercher une page, un personnage, une note ou une règle du livre (Ctrl+K)"
+            onClick={() => setPalette("")}
+          >
+            {icones.recherche({})} <span className="masquable">Rechercher…</span>
+            <kbd className="masquable">Ctrl K</kbd>
+          </button>
+          <div className="date" title={`Jour ${entete.jour} de la campagne`}>
+            {icones.calendrier({ taille: 18 })}
+            <strong>{entete.date}</strong>
+            <span className="jour-campagne">jour {entete.jour}</span>
+          </div>
+          <button
+            className={"bouton" + (panneauNotes ? " principal" : "")}
+            aria-pressed={panneauNotes}
+            title="Notes de la partie (Alt+N)"
+            onClick={() => setPanneauNotes((v) => !v)}
+          >
+            {icones.notes({})} <span className="masquable">Notes</span>
+          </button>
+          <button
+            className="bouton icone"
+            aria-label="Annuler"
+            title={entete.derniereAction ? `Annuler : ${entete.derniereAction} (Ctrl+Z)` : "Rien à annuler"}
+            disabled={!entete.peutAnnuler || etat.combatEnCours}
+            onClick={() => agir(api.annuler())}
+          >
+            {icones.annuler({})}
+          </button>
+          <button
+            className="bouton icone"
+            aria-label="Rétablir"
+            title="Rétablir (Ctrl+Y)"
+            disabled={!entete.peutRetablir || etat.combatEnCours}
+            onClick={() => agir(api.retablir())}
+          >
+            {icones.retablir({})}
+          </button>
+          {!etat.simulation && (
+            <button
+              className="bouton"
+              title="Essayer des actions sur une copie de la campagne, puis les abandonner ou les garder"
+              onClick={() => agir(api.simulation("demarrer"))}
+            >
+              {icones.fiole({})} <span className="masquable">Simuler</span>
+            </button>
+          )}
+          <div className="groupe-boutons">
+            <button className="bouton" disabled={etat.combatEnCours} onClick={() => agir(api.avancer(7))}>+7 j</button>
+            <button className="bouton" disabled={etat.combatEnCours} onClick={() => agir(api.avancer(30))}>+30 j</button>
+          </div>
+          <button className="bouton principal" disabled={etat.combatEnCours} onClick={() => agir(api.avancer(1))}>
+            {icones.suivant({})} Jour suivant
+          </button>
+    </>
+  );
+  const espaces = disposition === "espaces";
+
   return (
-    <div className="coquille">
+    <div className={"coquille" + (espaces ? " disposition-espaces" : "")}>
+      {!espaces && (
       <nav className="navigation" aria-label="Navigation principale">
         <div className="marque">
           <div className="marque-logo">
@@ -266,73 +349,27 @@ export function App() {
           </div>
         ))}
       </nav>
+      )}
 
       <div className="zone-principale">
+        {espaces ? (
+          <BarreEspaces
+            pageActive={pageActive}
+            aller={setPage}
+            allerEspace={allerEspace}
+            campagne={entete?.campagne ?? null}
+            pastilles={pastilles}
+            outils={outilsBarre}
+          />
+        ) : (
         <header className="barre-haut">
           <div className="campagne">
             <small>Campagne</small>
             <strong>{entete?.campagne ?? "Aucune campagne ouverte"}</strong>
           </div>
-          {entete && (
-            <>
-              <button
-                className="bouton bouton-recherche"
-                title="Chercher une page, un personnage, une note ou une règle du livre (Ctrl+K)"
-                onClick={() => setPalette("")}
-              >
-                {icones.recherche({})} <span className="masquable">Rechercher…</span>
-                <kbd className="masquable">Ctrl K</kbd>
-              </button>
-              <div className="date" title={`Jour ${entete.jour} de la campagne`}>
-                {icones.calendrier({ taille: 18 })}
-                <strong>{entete.date}</strong>
-                <span className="jour-campagne">jour {entete.jour}</span>
-              </div>
-              <button
-                className={"bouton" + (panneauNotes ? " principal" : "")}
-                aria-pressed={panneauNotes}
-                title="Notes de la partie (Alt+N)"
-                onClick={() => setPanneauNotes((v) => !v)}
-              >
-                {icones.notes({})} <span className="masquable">Notes</span>
-              </button>
-              <button
-                className="bouton icone"
-                aria-label="Annuler"
-                title={entete.derniereAction ? `Annuler : ${entete.derniereAction} (Ctrl+Z)` : "Rien à annuler"}
-                disabled={!entete.peutAnnuler || etat.combatEnCours}
-                onClick={() => agir(api.annuler())}
-              >
-                {icones.annuler({})}
-              </button>
-              <button
-                className="bouton icone"
-                aria-label="Rétablir"
-                title="Rétablir (Ctrl+Y)"
-                disabled={!entete.peutRetablir || etat.combatEnCours}
-                onClick={() => agir(api.retablir())}
-              >
-                {icones.retablir({})}
-              </button>
-              {!etat.simulation && (
-                <button
-                  className="bouton"
-                  title="Essayer des actions sur une copie de la campagne, puis les abandonner ou les garder"
-                  onClick={() => agir(api.simulation("demarrer"))}
-                >
-                  {icones.fiole({})} <span className="masquable">Simuler</span>
-                </button>
-              )}
-              <div className="groupe-boutons">
-                <button className="bouton" disabled={etat.combatEnCours} onClick={() => agir(api.avancer(7))}>+7 j</button>
-                <button className="bouton" disabled={etat.combatEnCours} onClick={() => agir(api.avancer(30))}>+30 j</button>
-              </div>
-              <button className="bouton principal" disabled={etat.combatEnCours} onClick={() => agir(api.avancer(1))}>
-                {icones.suivant({})} Jour suivant
-              </button>
-            </>
-          )}
+          {outilsBarre}
         </header>
+        )}
 
         {etat.combatEnCours && (
           <div className="bandeau-simulation" role="status">
@@ -425,7 +462,17 @@ export function App() {
           </div>
         )}
         <main className="contenu">
+          <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={pageActive}
+            className="transition-page"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+          >
           <LimiteErreur cle={pageActive}>
+          {pageActive === "accueil" && <Accueil outils={outils} allerEspace={allerEspace} />}
           {pageActive === "tableau" && <Tableau outils={outils} />}
           {pageActive === "statistiques" && <Statistiques outils={outils} />}
           {pageActive === "organigramme" && <Organigramme />}
@@ -445,8 +492,10 @@ export function App() {
           {pageActive === "parametres" && <Parametres outils={outils} />}
           {pageActive === "modeles" && <Modeles outils={outils} />}
           {pageActive === "recettes" && <Recettes outils={outils} />}
-          {!["tableau", "statistiques", "aventure", "campagnes", "localites", "organigramme", "personnages", "inventaire", "notes", "batiments", "recettes", "organisations", "gestionnaires", "biens", "historique", "points", "parametres", "referentiel", "modeles"].includes(pageActive) && <EnAttente nom={NOMS_PAGES[pageActive]} />}
+          {!["accueil", "tableau", "statistiques", "aventure", "campagnes", "localites", "organigramme", "personnages", "inventaire", "notes", "batiments", "recettes", "organisations", "gestionnaires", "biens", "historique", "points", "parametres", "referentiel", "modeles"].includes(pageActive) && <EnAttente nom={NOMS_PAGES[pageActive]} />}
           </LimiteErreur>
+          </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 

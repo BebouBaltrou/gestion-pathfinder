@@ -80,3 +80,8 @@ export function Portrait({ id, nom }: { id: number; nom: string }) {
     </div>
   );
 }
+
+/** Image du portrait mémorisée sur cet ordinateur (ou null), pour l'afficher ailleurs que sur la fiche. */
+export function imagePortrait(id: number): string | null {
+  return lire(id);
+}

@@ -131,6 +131,12 @@ export const icones: Record<string, (p: P) => ReactElement> = {
       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
     </Icone>
   ),
+  accueil: (p) => (
+    <Icone {...p}>
+      <path d="M12 3c-1.5 2.2-3 3.4-3 5.6A3 3 0 0 0 12 11.6a3 3 0 0 0 3-3C15 6.4 13.5 5.2 12 3z" />
+      <path d="M5 21h14M7 21l1.2-6.5h7.6L17 21M9.5 14.5V12.6M14.5 14.5V12.6" />
+    </Icone>
+  ),
   calendrier: (p) => (
     <Icone {...p}>
       <rect x="3" y="5" width="18" height="16" rx="2" />
