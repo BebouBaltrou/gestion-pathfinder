@@ -1,3 +1,4 @@
+import "../pages-communes.css";
 import { useEffect, useState } from "react";
 import type { Outils } from "../App";
 import {
@@ -157,8 +158,8 @@ function Creation(props: { p: PageOrganisations; outils: Outils; existants: Set<
             ))}
           </select>
           {modele?.personnel && (
-            <span className="ligne" style={{ gap: 10 }}>
-              <span className="badge perso" style={{ marginLeft: 0 }}>Personnalisé</span>
+            <span className="ligne ecart-10">
+              <span className="badge perso marge-gauche-0">Personnalisé</span>
               <span className="doux">Modèle personnel : équipes comme enregistrées.</span>
               <button
                 type="button"
@@ -196,7 +197,7 @@ function Creation(props: { p: PageOrganisations; outils: Outils; existants: Set<
               {s.acquisition === "possede" && <span className="doux">Toutes les équipes sont créées recrutées, sans rien payer.</span>}
               {avecFacteur && (
                 <>
-                  <span className="ligne" style={{ gap: 10 }}>
+                  <span className="ligne ecart-10">
                     <span className="doux">Accélération</span>
                     <ChoixFacteur id="org-facteur" valeur={s.facteur} changer={(f) => maj({ facteur: f })} capital="Influence" />
                   </span>
@@ -215,14 +216,14 @@ function Creation(props: { p: PageOrganisations; outils: Outils; existants: Set<
                 </>
               )}
               {s.acquisition === "acheterBatiment" && (
-                <span className="ligne" style={{ gap: 10 }}>
+                <span className="ligne ecart-10">
                   <span className="doux">Prix payé</span>
                   <ChampMontant id="org-prix" valeur={s.prix} changer={(v) => maj({ prix: v })} />
                   <span className="doux">prix du livre : {ap.prixLivrePo} po (vide = ce prix)</span>
                 </span>
               )}
               {(s.acquisition === "acheterCapitaux" || s.acquisition === "acheterBatiment") && (
-                <span className="ligne" style={{ gap: 10 }}>
+                <span className="ligne ecart-10">
                   <span className="doux">Payé par</span>
                   <ChoixPayeur id="org-payeur" valeur={s.payeur} changer={(x) => maj({ payeur: x })} tresorerie={ap.tresorerie} payeurs={p.payeurs} />
                 </span>
@@ -272,12 +273,12 @@ function Detail({ id, p, outils }: { id: number; p: PageOrganisations; outils: O
           {o.modele && <span className="badge perso">modèle : {o.modele}</span>}
         </div>
         <span className="doux">Siège : {o.siege}</span>
-        <strong style={{ color: "var(--or-clair)" }}>{o.effectif}</strong>
+        <strong className="couleur-or-clair">{o.effectif}</strong>
         <div>
           <span className="etiquette-champ">Reste à dépenser</span>
           <BlocCapitaux c={o.reste} />
         </div>
-        <div className="ligne" style={{ gap: 10 }}>
+        <div className="ligne ecart-10">
           <span className="doux">Recettes (bonus maximum par type) :</span>
           {o.bonus.length === 0 && <span className="doux">aucune recette active</span>}
           {o.bonus.map((x) => (
@@ -299,7 +300,7 @@ function Detail({ id, p, outils }: { id: number; p: PageOrganisations; outils: O
         </div>
       </section>
 
-      <section className="carte ligne" style={{ gap: 14 }}>
+      <section className="carte ligne ecart-14">
         <label className="doux" htmlFor="org-det-facteur">Accélération des prochains recrutements</label>
         <ChoixFacteur id="org-det-facteur" valeur={facteur} changer={setFacteur} capital="Influence" />
         <label className="doux" htmlFor="org-det-payeur">Achats payés par</label>
@@ -337,7 +338,7 @@ function Detail({ id, p, outils }: { id: number; p: PageOrganisations; outils: O
       {ajout ? (
         <section className="carte ligne operation">
           <input className="champ moyen" aria-label="Chercher une équipe" placeholder="chercher une équipe" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
-          <select className="champ" aria-label="Équipe à ajouter" style={{ maxWidth: 460 }} value={choix} onChange={(e) => setChoix(e.target.value)}>
+          <select className="champ largeur-max-460" aria-label="Équipe à ajouter" value={choix} onChange={(e) => setChoix(e.target.value)}>
             <option value="">Choisir…</option>
             {equipes.map((x) => (
               <option key={x.id} value={x.id}>{x.libelle}</option>
@@ -378,7 +379,7 @@ function FormulaireDeloc(props: {
         if (vers !== "") props.valider(vers, prep, voyage, prix);
       }}
     >
-      <strong style={{ color: "var(--or)" }}>
+      <strong className="couleur-or">
         {props.titre} {props.perso && <span className="badge perso">Personnalisé</span>}
       </strong>
       <span className="doux">
@@ -408,7 +409,7 @@ function FormulaireDeloc(props: {
           <ChampMontant id="deloc-prix" valeur={prix} changer={setPrix} />
         </div>
       </div>
-      <div className="ligne" style={{ gap: 8 }}>
+      <div className="ligne ecart-8">
         <button type="submit" className="bouton principal" disabled={vers === "" || !prep.trim() || !voyage.trim()}>Lancer la délocalisation</button>
         <button type="button" className="bouton" onClick={props.annuler}>Annuler</button>
         <span className="doux">Payé par le choix « Achats payés par » ci-dessus.</span>
@@ -438,18 +439,18 @@ function Equipe(props: {
 
   return (
     <section className="carte salle-carte pile">
-      <div className="ligne" style={{ gap: 10 }}>
-        <strong style={{ fontSize: 16, color: "var(--texte-fort)" }}>{e.nom}</strong>
+      <div className="ligne ecart-10">
+        <strong className="taille-16 couleur-texte-fort">{e.nom}</strong>
         {e.typeEquipe && <span className="doux">{e.typeEquipe}</span>}
-        <span className="badge" style={{ color: couleur, border: `1px solid ${couleur}`, marginLeft: 0 }}>{e.statutTexte}</span>
+        <span className="badge marge-gauche-0" style={{ color: couleur, border: `1px solid ${couleur}` }}>{e.statutTexte}</span>
         {e.ailleurs && <span className="badge perso">à {e.ailleurs}</span>}
-        <span className="badge" style={{ color: "var(--or)", border: "1px solid var(--or)" }}>{e.effectif} pers.</span>
+        <span className="badge couleur-or contour-or">{e.effectif} pers.</span>
         <span className="doux">{e.source}</span>
         {e.pointAConfirmer && <span className="badge confirmer">À confirmer : {e.pointAConfirmer}</span>}
       </div>
       <span className="doux">{e.infos}</span>
 
-      <div className="ligne" style={{ gap: 10 }}>
+      <div className="ligne ecart-10">
         <label className="doux" htmlFor={`eq-org-${e.id}`}>Membre de</label>
         <select
           id={`eq-org-${e.id}`}
@@ -477,7 +478,7 @@ function Equipe(props: {
       </div>
 
       {e.admises.length > 0 && (
-        <div className="ligne" style={{ gap: 12 }}>
+        <div className="ligne ecart-12">
           <span className="doux">Génère :</span>
           {e.admises.map((x) => (
             <label key={x} className="choix-radio" style={{ color: COULEUR_RESSOURCE[x] }}>
@@ -491,7 +492,7 @@ function Equipe(props: {
       )}
 
       {e.statut === "a_recruter" && (
-        <div className="ligne" style={{ gap: 8 }}>
+        <div className="ligne ecart-8">
           <button className="bouton" disabled={!e.constructible} onClick={() => agir({ type: "lancerRecrutement", equipe: e.id, facteur: props.facteur })}>
             Lancer le recrutement{props.facteur > 1 ? ` (×${props.facteur})` : ""}
           </button>
@@ -507,11 +508,11 @@ function Equipe(props: {
 
       {e.chantier && (
         <div className="pile">
-          <div className="ligne" style={{ gap: 16 }}>
+          <div className="ligne ecart-16">
             <span className="doux">capitaux {e.chantier.capitauxFaits}/{e.chantier.capitauxTotal}</span>
-            <div className="barre" style={{ width: 160 }}><div style={{ width: `${Math.min(100, (e.chantier.capitauxFaits / Math.max(1, e.chantier.capitauxTotal)) * 100)}%` }} /></div>
+            <div className="barre largeur-160"><div style={{ width: `${Math.min(100, (e.chantier.capitauxFaits / Math.max(1, e.chantier.capitauxTotal)) * 100)}%` }} /></div>
             <span className="doux">jours {e.chantier.jours}/{e.chantier.duree}</span>
-            <div className="barre" style={{ width: 160 }}><div style={{ width: `${e.chantier.duree === 0 ? 100 : Math.min(100, (e.chantier.jours / e.chantier.duree) * 100)}%` }} /></div>
+            <div className="barre largeur-160"><div style={{ width: `${e.chantier.duree === 0 ? 100 : Math.min(100, (e.chantier.jours / e.chantier.duree) * 100)}%` }} /></div>
             <span className="doux">{e.chantier.estimation}</span>
           </div>
           {e.chantier.manque && <span className="doux">{e.chantier.manque}</span>}
@@ -519,7 +520,7 @@ function Equipe(props: {
       )}
 
       {e.statut === "recrutee" && (
-        <div className="ligne" style={{ gap: 8 }}>
+        <div className="ligne ecart-8">
           {e.ameliorations.length > 0 && (
             <>
               <select className="champ moyen" aria-label="Améliorer en…" value={amelioration} onChange={(ev) => setAmelioration(ev.target.value)}>

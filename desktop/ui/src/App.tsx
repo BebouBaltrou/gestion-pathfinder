@@ -32,7 +32,7 @@ import { EVENEMENT_REGLE, type DemandeLien } from "./lien-interne";
 import { BarreEspaces } from "./composants/BarreEspaces";
 import { EVENEMENT_TOUR, TourGestion } from "./composants/TourGestion";
 import { Accueil } from "./pages/Accueil";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { dispositionEnregistree, ESPACES, espaceDe, EVENEMENT_DISPOSITION, type Disposition } from "./navigation";
 
 export type Page =
@@ -481,13 +481,11 @@ export function App() {
           </div>
         )}
         <main className="contenu">
-          <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={pageActive}
             className="transition-page"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
           >
           <LimiteErreur cle={pageActive}>
@@ -514,7 +512,6 @@ export function App() {
           {!["accueil", "tableau", "statistiques", "aventure", "campagnes", "localites", "organigramme", "personnages", "inventaire", "notes", "batiments", "recettes", "organisations", "gestionnaires", "biens", "historique", "points", "parametres", "referentiel", "modeles"].includes(pageActive) && <EnAttente nom={NOMS_PAGES[pageActive]} />}
           </LimiteErreur>
           </motion.div>
-          </AnimatePresence>
         </main>
       </div>
 

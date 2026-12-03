@@ -1,3 +1,4 @@
+import "../pages-communes.css";
 import { useEffect, useState } from "react";
 import type { Outils } from "../App";
 import { api, Capitaux, EntreeRecettes, formaterPo, Points, RessourceId, VueRecettes } from "../api";
@@ -79,7 +80,7 @@ export function Recettes({ outils }: { outils: Outils }) {
         <p>Tests de capitaux des bâtiments et organisations (Guide de campagne p. 79, 84 et 94)</p>
       </div>
 
-      <section className="carte ligne operation" style={{ gap: 16 }}>
+      <section className="carte ligne operation ecart-16">
         <div>
           <label className="etiquette-champ" htmlFor="rec-loc">Localité</label>
           <select id="rec-loc" className="champ moyen" value={v.localite} onChange={(e) => setEntree({ ...NEUVE, localite: Number(e.target.value) })}>
@@ -108,7 +109,7 @@ export function Recettes({ outils }: { outils: Outils }) {
             </p>
           ) : (
             <>
-              <div className="ligne" style={{ gap: 18 }}>
+              <div className="ligne ecart-18">
                 {v.batiments.map((b) => (
                   <label key={`b${b.id}`} className="choix-radio">
                     <input type="checkbox" checked={b.coche} onChange={(e) => basculer("batiments", b.id, e.target.checked)} /> {b.nom}
@@ -145,7 +146,7 @@ export function Recettes({ outils }: { outils: Outils }) {
                 ? "Règle personnalisée : chaque unité donne tout son bonus à un seul type par jour."
                 : "Règle officielle : le bonus peut aller à un type ou être réparti entre les types admis (GC p. 94)."}
             </span>
-            <div className="ligne" style={{ gap: 8 }}>
+            <div className="ligne ecart-8">
               <button
                 className="bouton"
                 onClick={() => setEntree({ ...base(), repartition: v.unites.map((u) => ({ cle: u.cle, points: u.defaut })) })}
@@ -167,8 +168,8 @@ export function Recettes({ outils }: { outils: Outils }) {
                 return (
                   <div className="ligne-repartition" key={cle(u.cle)}>
                     <span className="nom">{u.libelle}</span>
-                    <strong style={{ color: "var(--or-clair)" }}>+{u.bonus}</strong>
-                    <div className="ligne" style={{ gap: 14 }}>
+                    <strong className="couleur-or-clair">+{u.bonus}</strong>
+                    <div className="ligne ecart-14">
                       {v.repartitionStricte ? (
                         <>
                           {u.bonus === 0 && <span className="doux">bonus nul</span>}
@@ -198,7 +199,7 @@ export function Recettes({ outils }: { outils: Outils }) {
                               />
                             </label>
                           ))}
-                          {u.somme !== u.bonus && <span style={{ color: "var(--rouge)" }}>{u.somme}/{u.bonus} affectés</span>}
+                          {u.somme !== u.bonus && <span className="couleur-rouge">{u.somme}/{u.bonus} affectés</span>}
                         </>
                       )}
                     </div>
@@ -213,22 +214,21 @@ export function Recettes({ outils }: { outils: Outils }) {
             <div className="carte pile">
               {v.tests.length === 0 && <span className="doux">Aucun point affecté.</span>}
               {v.tests.map((t) => (
-                <div className="ligne" style={{ gap: 14 }} key={t.ressource}>
-                  <strong style={{ color: COULEUR_RESSOURCE[t.ressource], minWidth: 150 }}>Test de {NOM_RESSOURCE[t.ressource]}</strong>
+                <div className="ligne ecart-14" key={t.ressource}>
+                  <strong className="largeur-min-150" style={{ color: COULEUR_RESSOURCE[t.ressource] }}>Test de {NOM_RESSOURCE[t.ressource]}</strong>
                   <label className="choix-radio" title="Autorisé pour les tests de capitaux (GC p. 79 et 84)">
                     <input type="checkbox" checked={t.prendre10} onChange={(e) => changerJet(t.ressource, { prendre10: e.target.checked })} /> faire 10
                   </label>
                   {!t.prendre10 && (
                     <>
                       <input
-                        className={"champ" + (t.erreur ? " invalide" : "")}
-                        style={{ maxWidth: 300 }}
+                        className={"champ largeur-max-300" + (t.erreur ? " invalide" : "")}
                         aria-label={`Résultats de d20 pour ${NOM_RESSOURCE[t.ressource]}`}
                         placeholder="un résultat de d20 par jour, ex. 12 5 18"
                         value={t.des}
                         onChange={(e) => changerJet(t.ressource, { des: e.target.value })}
                       />
-                      {t.erreur && <span style={{ color: "var(--rouge)" }}>{t.erreur}</span>}
+                      {t.erreur && <span className="couleur-rouge">{t.erreur}</span>}
                     </>
                   )}
                 </div>
@@ -246,7 +246,7 @@ export function Recettes({ outils }: { outils: Outils }) {
           <div className="carte pile">
             {bilan.premierJour.map((t) => (
               <div key={t.ressource}>
-                <div className="ligne" style={{ gap: 10 }}>
+                <div className="ligne ecart-10">
                   <strong style={{ color: COULEUR_RESSOURCE[t.ressource] }}>{NOM_RESSOURCE[t.ressource]}</strong>
                   <span className="doux">{t.lignes}</span>
                 </div>
@@ -268,26 +268,26 @@ export function Recettes({ outils }: { outils: Outils }) {
               </>
             )}
             <hr className="separateur" />
-            <div className="ligne" style={{ gap: 14 }}>
+            <div className="ligne ecart-14">
               <span>Total sur {bilan.jours} jour(s) :</span>
-              <strong style={{ color: "var(--po)" }}>{formaterPo(bilan.poBrut.pc)}</strong>
+              <strong className="couleur-po">{formaterPo(bilan.poBrut.pc)}</strong>
               <BlocCapitaux c={bilan.capitauxBruts} />
             </div>
-            {bilan.absence && <span style={{ color: "var(--orange)" }}>{bilan.absence}</span>}
-            <div className="ligne" style={{ gap: 14 }}>
+            {bilan.absence && <span className="couleur-orange">{bilan.absence}</span>}
+            <div className="ligne ecart-14">
               <strong>Gagné :</strong>
-              <strong style={{ color: "var(--po)", fontSize: 18 }}>{formaterPo(bilan.poNet.pc)}</strong>
+              <strong className="couleur-po taille-18">{formaterPo(bilan.poNet.pc)}</strong>
               <BlocCapitaux c={bilan.capitauxNets} />
             </div>
 
             {bilan.conservables.length > 0 && (
               <div className="pile">
-                <strong style={{ color: "var(--or)" }}>
+                <strong className="couleur-or">
                   {v.gratuits ? "Capitaux produits encaissés" : "Capitaux produits à payer (Coût produit)"}
                 </strong>
                 {v.gratuits ? (
                   <span className="doux">
-                    <span className="badge perso" style={{ marginLeft: 0 }}>Personnalisé</span> Option des Paramètres : encaissés sans payer. Vous pouvez quand même en garder moins.
+                    <span className="badge perso marge-gauche-0">Personnalisé</span> Option des Paramètres : encaissés sans payer. Vous pouvez quand même en garder moins.
                   </span>
                 ) : (
                   <span className="doux">
@@ -297,7 +297,7 @@ export function Recettes({ outils }: { outils: Outils }) {
                 <label className="choix-radio">
                   <input type="checkbox" checked={v.conserverTout} onChange={(e) => setEntree({ ...base(), conserverTout: e.target.checked })} /> tout garder
                 </label>
-                <div className="ligne" style={{ gap: 18 }}>
+                <div className="ligne ecart-18">
                   {bilan.conservables.map((c) => (
                     <label key={c.capital} className="choix-radio" style={{ color: COULEUR_RESSOURCE[c.capital] }}>
                       {NOM_RESSOURCE[c.capital]}
@@ -324,7 +324,7 @@ export function Recettes({ outils }: { outils: Outils }) {
                   ))}
                 </div>
                 {!v.gratuits && (
-                  <div className="ligne" style={{ gap: 10 }}>
+                  <div className="ligne ecart-10">
                     <span className="doux">Payés par</span>
                     <ChoixPayeur id="rec-payeur" valeur={entree.payeur} changer={(p) => setEntree({ ...base(), payeur: p })} tresorerie={v.tresorerie} payeurs={v.payeurs} />
                   </div>
@@ -332,11 +332,11 @@ export function Recettes({ outils }: { outils: Outils }) {
               </div>
             )}
 
-            <div className="ligne" style={{ gap: 14 }}>
+            <div className="ligne ecart-14">
               {bilan.coutConserves.pc > 0 && (
                 <>
                   <span>Coût des capitaux gardés :</span>
-                  <strong style={{ color: "var(--po)" }}>{formaterPo(bilan.coutConserves.pc)}</strong>
+                  <strong className="couleur-po">{formaterPo(bilan.coutConserves.pc)}</strong>
                 </>
               )}
               <button className="bouton principal" disabled={!v.encaissable} onClick={encaisser}>

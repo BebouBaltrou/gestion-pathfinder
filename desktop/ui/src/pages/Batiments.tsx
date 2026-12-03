@@ -1,3 +1,4 @@
+import "../pages-communes.css";
 import { useEffect, useState } from "react";
 import type { Outils } from "../App";
 import {
@@ -81,8 +82,8 @@ export function ChoixPayeur(props: { id: string; valeur: number | null; changer:
   return (
     <select
       id={props.id}
-      className="champ"
-      style={{ maxWidth: 320 }}
+      className="champ largeur-max-320"
+     
       value={props.valeur ?? ""}
       onChange={(e) => props.changer(e.target.value === "" ? null : Number(e.target.value))}
     >
@@ -225,8 +226,8 @@ function Creation(props: { p: PageBatiments; outils: Outils; existants: Set<numb
             ))}
           </select>
           {modele?.personnel && (
-            <span className="ligne" style={{ gap: 10 }}>
-              <span className="badge perso" style={{ marginLeft: 0 }}>Personnalisé</span>
+            <span className="ligne ecart-10">
+              <span className="badge perso marge-gauche-0">Personnalisé</span>
               <span className="doux">Modèle personnel : étages et salles comme enregistrés.</span>
               <button
                 type="button"
@@ -264,7 +265,7 @@ function Creation(props: { p: PageBatiments; outils: Outils; existants: Set<numb
               {s.acquisition === "possede" && <span className="doux">Toutes les salles sont créées construites, sans rien payer.</span>}
               {avecFacteur && (
                 <>
-                  <span className="ligne" style={{ gap: 10 }}>
+                  <span className="ligne ecart-10">
                     <span className="doux">Accélération</span>
                     <ChoixFacteur id="bat-facteur" valeur={s.facteur} changer={(f) => maj({ facteur: f })} />
                   </span>
@@ -286,14 +287,14 @@ function Creation(props: { p: PageBatiments; outils: Outils; existants: Set<numb
                 </>
               )}
               {s.acquisition === "acheterBatiment" && (
-                <span className="ligne" style={{ gap: 10 }}>
+                <span className="ligne ecart-10">
                   <span className="doux">Prix payé</span>
                   <ChampMontant id="bat-prix" valeur={s.prix} changer={(v) => maj({ prix: v })} />
                   <span className="doux">prix du livre : {ap.prixLivrePo} po (vide = ce prix)</span>
                 </span>
               )}
               {(s.acquisition === "acheterCapitaux" || s.acquisition === "acheterBatiment") && (
-                <span className="ligne" style={{ gap: 10 }}>
+                <span className="ligne ecart-10">
                   <span className="doux">Payé par</span>
                   <ChoixPayeur id="bat-payeur" valeur={s.payeur} changer={(x) => maj({ payeur: x })} tresorerie={tresorerie} payeurs={p.payeurs} />
                 </span>
@@ -330,15 +331,15 @@ export function BlocVente({ v, outils }: { v: EtatVente; outils: Outils }) {
 
   if (v.enCours) {
     return (
-      <div className="ligne" style={{ gap: 10 }}>
-        <span className="badge perso" style={{ marginLeft: 0 }}>en vente : {v.enCours}</span>
+      <div className="ligne ecart-10">
+        <span className="badge perso marge-gauche-0">en vente : {v.enCours}</span>
         <button className="bouton discret" onClick={() => act({ type: "annulerVente", cible: v.cible })}>Annuler la vente</button>
       </div>
     );
   }
   return (
     <div className="pile">
-      <div className="ligne" style={{ gap: 8 }}>
+      <div className="ligne ecart-8">
         <button
           className="bouton discret"
           title="Moitié du prix d'achat, acheteur trouvé en 3d6 jours dans 75 % des cas (GC p. 84)"
@@ -357,9 +358,9 @@ export function BlocVente({ v, outils }: { v: EtatVente; outils: Outils }) {
 
       {mode === "abandon" && (
         <div className="carte encadre">
-          <strong style={{ color: "var(--orange)" }}>Abandonner {v.libelle} ?</strong>
+          <strong className="couleur-orange">Abandonner {v.libelle} ?</strong>
           <p className="doux">Sans aucune compensation ; le bien disparaît (annulable avec Ctrl+Z).</p>
-          <div className="ligne" style={{ gap: 8 }}>
+          <div className="ligne ecart-8">
             <button className="bouton danger" onClick={() => act({ type: "abandonner", cible: v.cible, sansAcheteur: false })}>Abandonner</button>
             <button className="bouton" onClick={() => setMode(null)}>Annuler</button>
           </div>
@@ -368,7 +369,7 @@ export function BlocVente({ v, outils }: { v: EtatVente; outils: Outils }) {
 
       {mode === "vente" && (
         <div className="carte encadre">
-          <strong style={{ color: "var(--or)" }}>Vendre {v.libelle}</strong>
+          <strong className="couleur-or">Vendre {v.libelle}</strong>
           <p className="doux">{v.valeur}</p>
           <div className="segments" role="radiogroup" aria-label="Acheteur">
             <button role="radio" aria-checked={!sansAcheteur} className={!sansAcheteur ? "actif" : ""} onClick={() => setSansAcheteur(false)}>Acheteur trouvé (75 % des cas)</button>
@@ -377,7 +378,7 @@ export function BlocVente({ v, outils }: { v: EtatVente; outils: Outils }) {
           {sansAcheteur ? (
             <>
               <p className="doux">Personne ne reprend le bien : vous le gardez, ou vous l'abandonnez sans compensation.</p>
-              <div className="ligne" style={{ gap: 8 }}>
+              <div className="ligne ecart-8">
                 <button className="bouton" onClick={() => act({ type: "garderSansAcheteur", cible: v.cible })}>Garder le bien</button>
                 <button className="bouton danger" onClick={() => act({ type: "abandonner", cible: v.cible, sansAcheteur: true })}>Abandonner le bien</button>
                 <button className="bouton" onClick={() => setMode(null)}>Annuler</button>
@@ -416,7 +417,7 @@ export function BlocVente({ v, outils }: { v: EtatVente; outils: Outils }) {
               <p className="doux">
                 Lancez 3d6, puis retirez 1d6 par point d'Influence dépensé (minimum 0). Le bien reste à vous jusqu'à la vente.
               </p>
-              <div className="ligne" style={{ gap: 8 }}>
+              <div className="ligne ecart-8">
                 <button type="submit" className="bouton principal" disabled={!jours.trim() || !po.trim()}>Mettre en vente</button>
                 <button type="button" className="bouton" onClick={() => setMode(null)}>Annuler</button>
               </div>
@@ -463,7 +464,7 @@ function Detail({ id, p, outils }: { id: number; p: PageBatiments; outils: Outil
             <strong>{b.dureeRestante} jours</strong>
           </div>
         </div>
-        <div className="ligne" style={{ gap: 10 }}>
+        <div className="ligne ecart-10">
           <span className="doux">Recettes des salles (bonus maximum par type) :</span>
           {bonus.length === 0 && <span className="doux">aucune recette active</span>}
           {bonus.map((x) => (
@@ -506,7 +507,7 @@ function Detail({ id, p, outils }: { id: number; p: PageBatiments; outils: Outil
         {b.notes && <p className="doux notes">{b.notes}</p>}
       </section>
 
-      <section className="carte ligne" style={{ gap: 14 }}>
+      <section className="carte ligne ecart-14">
         <label className="doux" htmlFor="det-facteur">Accélération des prochains chantiers</label>
         <ChoixFacteur id="det-facteur" valeur={facteur} changer={setFacteur} />
         <label className="doux" htmlFor="det-payeur">Achats payés par</label>
@@ -544,8 +545,8 @@ function Etage(props: { e: FicheEtage; b: FicheBatiment; p: PageBatiments; facte
 
   return (
     <section className="carte etage">
-      <div className="ligne" style={{ gap: 12 }}>
-        <h3 style={{ color: "var(--or)" }}>{e.nom}</h3>
+      <div className="ligne ecart-12">
+        <h3 className="couleur-or">{e.nom}</h3>
         <select
           className="champ moyen"
           aria-label={`Mode de construction de ${e.nom}`}
@@ -555,9 +556,9 @@ function Etage(props: { e: FicheEtage; b: FicheBatiment; p: PageBatiments; facte
           <option value="par">salles en parallèle</option>
           <option value="seq">salles l'une après l'autre</option>
         </select>
-        <span className="badge perso" style={{ marginLeft: 0 }}>Personnalisé</span>
+        <span className="badge perso marge-gauche-0">Personnalisé</span>
       </div>
-      <div className="ligne" style={{ gap: 12 }}>
+      <div className="ligne ecart-12">
         <span className="doux">Durée restante : {e.dureeRestante} j</span>
         <span className="doux">· {texteCapitaux(e.reste)}</span>
       </div>
@@ -569,7 +570,7 @@ function Etage(props: { e: FicheEtage; b: FicheBatiment; p: PageBatiments; facte
       {ajout ? (
         <div className="ligne operation">
           <input className="champ moyen" aria-label="Chercher une salle" placeholder="chercher une salle" value={recherche} onChange={(ev) => setRecherche(ev.target.value)} />
-          <select className="champ" aria-label="Salle à ajouter" style={{ maxWidth: 460 }} value={salle} onChange={(ev) => setSalle(ev.target.value)}>
+          <select className="champ largeur-max-460" aria-label="Salle à ajouter" value={salle} onChange={(ev) => setSalle(ev.target.value)}>
             <option value="">Choisir…</option>
             {choix.map((x) => (
               <option key={x.id} value={x.id}>{x.libelle}</option>
@@ -614,18 +615,18 @@ function Salle(props: { s: FicheSalle; p: PageBatiments; facteur: number; payeur
 
   return (
     <div className="salle">
-      <div className="ligne" style={{ gap: 10 }}>
-        <strong style={{ color: "var(--texte-fort)" }}>{s.nom}</strong>
+      <div className="ligne ecart-10">
+        <strong className="couleur-texte-fort">{s.nom}</strong>
         {s.typeSalle && <span className="doux">{s.typeSalle}</span>}
-        <span className="badge" style={{ color: couleur, border: `1px solid ${couleur}`, marginLeft: 0 }}>{s.statutTexte}</span>
-        {s.brisee && <span className="badge" style={{ color: "var(--rouge)", border: "1px solid var(--rouge)" }}>brisée</span>}
+        <span className="badge marge-gauche-0" style={{ color: couleur, border: `1px solid ${couleur}` }}>{s.statutTexte}</span>
+        {s.brisee && <span className="badge couleur-rouge contour-rouge">brisée</span>}
         <span className="doux">{s.source}</span>
         {s.pointAConfirmer && <span className="badge confirmer">À confirmer : {s.pointAConfirmer}</span>}
       </div>
       <span className="doux">{s.infos}</span>
 
       {s.admises.length > 0 && (
-        <div className="ligne" style={{ gap: 12 }}>
+        <div className="ligne ecart-12">
           <span className="doux">Génère :</span>
           {s.admises.map((x) => (
             <label key={x} className="choix-radio" style={{ color: COULEUR_RESSOURCE[x] }}>
@@ -640,7 +641,7 @@ function Salle(props: { s: FicheSalle; p: PageBatiments; facteur: number; payeur
       )}
 
       {s.statut === "a_construire" && (
-        <div className="ligne" style={{ gap: 8 }}>
+        <div className="ligne ecart-8">
           <button className="bouton" disabled={!s.constructible} onClick={() => agir({ type: "lancerConstruction", salle: s.id, facteur: props.facteur })}>
             Lancer la construction{props.facteur > 1 ? ` (×${props.facteur})` : ""}
           </button>
@@ -656,11 +657,11 @@ function Salle(props: { s: FicheSalle; p: PageBatiments; facteur: number; payeur
 
       {s.chantier && (
         <div className="pile">
-          <div className="ligne" style={{ gap: 16 }}>
+          <div className="ligne ecart-16">
             <span className="doux">capitaux {s.chantier.capitauxFaits}/{s.chantier.capitauxTotal}</span>
-            <div className="barre" style={{ width: 160 }}><div style={{ width: `${Math.min(100, (s.chantier.capitauxFaits / Math.max(1, s.chantier.capitauxTotal)) * 100)}%` }} /></div>
+            <div className="barre largeur-160"><div style={{ width: `${Math.min(100, (s.chantier.capitauxFaits / Math.max(1, s.chantier.capitauxTotal)) * 100)}%` }} /></div>
             <span className="doux">jours {s.chantier.jours}/{s.chantier.duree}</span>
-            <div className="barre" style={{ width: 160 }}><div style={{ width: `${s.chantier.duree === 0 ? 100 : Math.min(100, (s.chantier.jours / s.chantier.duree) * 100)}%` }} /></div>
+            <div className="barre largeur-160"><div style={{ width: `${s.chantier.duree === 0 ? 100 : Math.min(100, (s.chantier.jours / s.chantier.duree) * 100)}%` }} /></div>
             <span className="doux">{s.chantier.estimation}</span>
           </div>
           {s.chantier.manque && <span className="doux">{s.chantier.manque}</span>}
@@ -668,7 +669,7 @@ function Salle(props: { s: FicheSalle; p: PageBatiments; facteur: number; payeur
       )}
 
       {s.statut === "construite" && (
-        <div className="ligne" style={{ gap: 8 }}>
+        <div className="ligne ecart-8">
           {s.ameliorations.length > 0 && (
             <>
               <select className="champ moyen" aria-label="Améliorer en…" value={amelioration} onChange={(e) => setAmelioration(e.target.value)}>
@@ -694,7 +695,7 @@ function Salle(props: { s: FicheSalle; p: PageBatiments; facteur: number; payeur
       <Extensions s={s} facteur={props.facteur} payeur={props.payeur} outils={props.outils} />
 
       {s.reparation && (
-        <div className="ligne" style={{ gap: 8 }}>
+        <div className="ligne ecart-8">
           <button className="bouton" title="Moitié du prix de construction, payée par le choix « Achats payés par »" onClick={() => agir({ type: "reparer", salle: s.id, enCapitaux: false, payeur: props.payeur })}>
             Réparer ({s.reparation[0]})
           </button>
@@ -724,9 +725,9 @@ function Extensions(props: { s: FicheSalle; facteur: number; payeur: number | nu
   return (
     <>
       {s.extensions.map((x) => (
-        <div className="ligne" style={{ gap: 10 }} key={x.reference}>
-          <span className="badge perso" style={{ marginLeft: 0 }}>{x.nom}</span>
-          <span className="badge" style={{ border: "1px solid var(--bord-fort)", marginLeft: 0 }}>{x.statutTexte}</span>
+        <div className="ligne ecart-10" key={x.reference}>
+          <span className="badge perso marge-gauche-0">{x.nom}</span>
+          <span className="badge contour-bord-fort marge-gauche-0">{x.statutTexte}</span>
           {x.description && <span className="doux">{x.description}</span>}
           <span className="doux">{x.detail}</span>
           {x.manque && <span className="doux">{x.manque}</span>}
@@ -751,7 +752,7 @@ function Extensions(props: { s: FicheSalle; facteur: number; payeur: number | nu
       ))}
 
       {s.extensionsPossibles.length > 0 && (
-        <div className="ligne" style={{ gap: 8 }}>
+        <div className="ligne ecart-8">
           <span className="doux">Extensions :</span>
           {s.extensionsPossibles.map((x) => (
             <button
@@ -789,7 +790,7 @@ function Extensions(props: { s: FicheSalle; facteur: number; payeur: number | nu
             if (r?.ok) setChoix(null);
           }}
         >
-          <strong style={{ color: "var(--or)" }}>{possible.nom} sur {s.nom}</strong>
+          <strong className="couleur-or">{possible.nom} sur {s.nom}</strong>
           <span className="doux">{possible.detail}</span>
           {possible.saisieRequise && (
             <div className="ligne operation">
@@ -807,11 +808,11 @@ function Extensions(props: { s: FicheSalle; facteur: number; payeur: number | nu
                 <label className="etiquette-champ" htmlFor="ext-duree">Durée (jours)</label>
                 <input id="ext-duree" className="champ mini" inputMode="numeric" value={duree} onChange={(e) => setDuree(e.target.value)} />
               </div>
-              <span className="badge perso" style={{ marginLeft: 0 }}>Personnalisé</span>
+              <span className="badge perso marge-gauche-0">Personnalisé</span>
             </div>
           )}
           <label className="choix-radio"><input type="checkbox" checked={deja} onChange={(e) => setDeja(e.target.checked)} /> déjà faite (gratuit)</label>
-          <div className="ligne" style={{ gap: 8 }}>
+          <div className="ligne ecart-8">
             <button type="submit" className="bouton principal" disabled={possible.saisieRequise && (!prix.trim() || !duree.trim())}>Ajouter l'extension</button>
             <button type="button" className="bouton" onClick={() => setChoix(null)}>Annuler</button>
           </div>
