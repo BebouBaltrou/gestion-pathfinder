@@ -222,10 +222,10 @@ ouvre les paramètres, **Ctrl+K** ouvre tout le reste. Chaque espace retient la 
 | Étape | Contenu | Effort |
 |---|---|---|
 | A | **Fiche de personnage « vivante »** : une seule page par héros (fiche, inventaire, sorts, journal), en onglets internes, avec tous les liens vers les règles | L — **fait en V2 test** (onglets Fiche, Inventaire, Compte et lieu, Notes) |
-| B | **Mode table plein écran** pour le combat : grandes cartes PJ, boutons Dégâts / Soin / Tour suivant, initiative en frise | M — **amorcé (Alt+T)** |
-| C | **Tour de gestion guidé** pour l'intermède (assistant pas à pas) | M |
+| B | **Mode table plein écran** pour le combat : grandes cartes PJ, boutons Dégâts / Soin / Tour suivant, initiative en frise | M — **fait en V2 test** (Alt+T ; Dégâts, Soin et Tour suivant en grand) |
+| C | **Tour de gestion guidé** pour l'intermède (assistant pas à pas) | M — **fait en V2 test** |
 | D | **Frise chronologique** de la Chronique (séances, combats, achats, niveaux) | M — **fait en V2 test** (Historique en frise par jour) |
-| E | Harmoniser les anciennes pages sur la nouvelle grille (sortir les 270 styles en ligne, cartes communes) | M |
+| E | Harmoniser les anciennes pages sur la nouvelle grille (sortir les 270 styles en ligne, cartes communes) | M — **amorcé** (titres, sections, largeur commune) ; reste les styles en ligne |
 | F | Découper `Combat.tsx`, `FicheComplete.tsx`, `fiche.rs` pour accélérer les évolutions | M |
 | G | Instantanés d'état et migrations de sauvegarde (fiabilité 2 et 5 du § 5) | M |
 
@@ -253,6 +253,13 @@ Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de ve
 - **Fiche de héros vivante** : onglets internes **Fiche**, **Inventaire** (l'inventaire du héros, sans
   changer de page), **Compte et lieu**, **Notes** (toutes les notes qui parlent du héros, et une note
   rapide ajoutée à la feuille de session avec un lien vers lui).
+- **Tour de gestion** (Ctrl+K « tour », ou « Ce soir » > À faire) : panneau à droite qui reste ouvert
+  pendant qu'on travaille ; cinq étapes : faire passer le temps, encaisser les recettes, suivre les
+  chantiers, régler les alertes, relire la période (résumé de séance). Chaque étape ouvre la bonne page.
+- **Mode table, gestes en grand** : en mode table, « Prendre des dégâts » (rouge), « Se soigner »
+  (vert) et « Tour suivant » deviennent de gros boutons ; cartes de PJ plus larges.
+- **Harmonisation** : titres de page et de section dans la police de titre, filet sous le titre,
+  largeur de page commune ; le bandeau Groupe ne double plus les cartes de « Ce soir ».
 - **Frise de la Chronique** : l'historique se lit en frise, regroupé par jour de campagne.
 - **Mode table** (Alt+T, ou le bouton en bas à gauche de la page Aventure) : l'aventure seule, agrandie,
   sans barres ; F11 pour le plein écran de Windows.
@@ -309,5 +316,5 @@ Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de ve
   est conseillée.
 - Avec les **Build Tools de Visual Studio** (charge « Développement Desktop en C++ »), `npx.cmd tauri dev`
   dans `desktop/` lance l'application avec rechargement à chaud.
-- Ordre conseillé : E (harmoniser les anciennes pages) → B (mode table : gros boutons Dégâts / Soin /
-  Tour suivant) → C (tour de gestion guidé) → F et G (technique).
+- Ordre conseillé : finir E (sortir les styles en ligne de Biens, Bâtiments, Recettes, Organisations)
+  → F et G (technique) → nouvelles idées du § 5 (préparation des sorts, fiche imprimable).

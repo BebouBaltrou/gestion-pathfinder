@@ -30,6 +30,7 @@ import { HoteConfirmation } from "./composants/Confirmation";
 import { BandeauGroupe, bandeauVisible, CLE_BANDEAU } from "./composants/BandeauGroupe";
 import { EVENEMENT_REGLE, type DemandeLien } from "./lien-interne";
 import { BarreEspaces } from "./composants/BarreEspaces";
+import { EVENEMENT_TOUR, TourGestion } from "./composants/TourGestion";
 import { Accueil } from "./pages/Accueil";
 import { AnimatePresence, motion } from "motion/react";
 import { dispositionEnregistree, ESPACES, espaceDe, EVENEMENT_DISPOSITION, type Disposition } from "./navigation";
@@ -117,6 +118,12 @@ export function App() {
   const [panneauNotes, setPanneauNotes] = useState(false);
   // Mode table : la page Aventure seule, agrandie, sans barres (Alt+T)
   const [modeTable, setModeTable] = useState(false);
+  const [tourGestion, setTourGestion] = useState(false);
+  useEffect(() => {
+    const ouvrir = () => setTourGestion(true);
+    window.addEventListener(EVENEMENT_TOUR, ouvrir);
+    return () => window.removeEventListener(EVENEMENT_TOUR, ouvrir);
+  }, []);
   // Palette Ctrl+K : null = fermée, sinon la recherche de départ
   const [palette, setPalette] = useState<string | null>(null);
   const [groupeVisible, setGroupeVisibleBrut] = useState(bandeauVisible);
@@ -257,6 +264,7 @@ export function App() {
         { id: "notes", titre: panneauNotes ? "Fermer le panneau de notes" : "Ouvrir le panneau de notes", raccourci: "Alt+N", icone: "notes", executer: () => setPanneauNotes((v) => !v) },
         { id: "simuler", titre: "Simuler (essayer sans enregistrer)", icone: "fiole", desactivee: !!etat.simulation, executer: () => agir(api.simulation("demarrer")) },
         { id: "groupe", titre: groupeVisible ? "Masquer le bandeau du groupe" : "Afficher le bandeau du groupe", sous: "PV, CA et états des PJ en aventure, sur toutes les pages", icone: "personnages", executer: () => setGroupeVisible(!groupeVisible) },
+        { id: "tour-gestion", titre: "Tour de gestion (intermède, pas à pas)", sous: "Temps, recettes, chantiers, alertes, résumé", icone: "localites", executer: () => setTourGestion(true) },
         { id: "mode-table", titre: modeTable ? "Quitter le mode table" : "Mode table (aventure en grand, sans barres)", raccourci: "Alt+T", icone: "aventure", executer: () => { if (!modeTable) setPage("aventure"); setModeTable(!modeTable); } },
         { id: "plein-ecran", titre: "Plein écran", raccourci: "F11", icone: "parametres", executer: () => api.basculerPleinEcran() },
       ]
@@ -325,7 +333,7 @@ export function App() {
   const espaces = disposition === "espaces";
 
   return (
-    <div className={"coquille" + (espaces ? " disposition-espaces" : "") + (modeTable && pageActive === "aventure" ? " mode-table" : "")}>
+    <div className={"coquille" + (espaces ? " disposition-espaces" : "") + (modeTable && pageActive === "aventure" ? " mode-table" : "") + (tourGestion && entete ? " avec-tour" : "")}>
       {!espaces && (
       <nav className="navigation" aria-label="Navigation principale">
         <div className="marque">
@@ -409,7 +417,7 @@ export function App() {
           </details>
         )}
 
-        {entete && groupeVisible && pageActive !== "aventure" && (
+        {entete && groupeVisible && pageActive !== "aventure" && pageActive !== "accueil" && (
           <BandeauGroupe outils={outils} onMasquer={() => setGroupeVisible(false)} />
         )}
 
@@ -523,6 +531,7 @@ export function App() {
         />
       )}
       <HoteConfirmation />
+      {tourGestion && entete && <TourGestion outils={outils} onFermer={() => setTourGestion(false)} />}
       {pageActive === "aventure" && entete && (
         <button
           type="button"

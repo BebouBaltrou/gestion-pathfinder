@@ -95,7 +95,7 @@ export function Combat({ outils, vue }: { outils: Outils; vue: CombatVue }) {
           </button>
         </div>
         {enCours && (
-          <button className="bouton principal" onClick={() => agir(act.tourSuivant())}>
+          <button className="bouton principal action-tour" onClick={() => agir(act.tourSuivant())}>
             Tour suivant ▶
           </button>
         )}

@@ -13,6 +13,7 @@ import { ouvrirLien } from "../lien-interne";
 import { ESPACES } from "../navigation";
 import { imagePortrait } from "../composants/Portrait";
 import { Markdown } from "../composants/Markdown";
+import { EVENEMENT_TOUR } from "../composants/TourGestion";
 
 type AFaire = { texte: string; grave: boolean; page: Page; action: string };
 
@@ -144,7 +145,9 @@ export function Accueil({ outils, allerEspace }: { outils: Outils; allerEspace: 
         <section className="accueil-bloc">
           <div className="accueil-bloc-tete">
             <h2>À faire</h2>
-            <span className="doux">{aFaire.length === 0 ? "rien d'urgent" : `${aFaire.length} point(s)`}</span>
+            <button className="bouton discret" onClick={() => window.dispatchEvent(new CustomEvent(EVENEMENT_TOUR))}>
+              Tour de gestion pas à pas →
+            </button>
           </div>
           {aFaire.length === 0 ? (
             <p className="accueil-calme">Tout est à jour. Bonne séance !</p>
