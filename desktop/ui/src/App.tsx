@@ -115,6 +115,8 @@ export function App() {
     [setPage],
   );
   const [panneauNotes, setPanneauNotes] = useState(false);
+  // Mode table : la page Aventure seule, agrandie, sans barres (Alt+T)
+  const [modeTable, setModeTable] = useState(false);
   // Palette Ctrl+K : null = fermée, sinon la recherche de départ
   const [palette, setPalette] = useState<string | null>(null);
   const [groupeVisible, setGroupeVisibleBrut] = useState(bandeauVisible);
@@ -197,6 +199,14 @@ export function App() {
         setPalette((v) => (v === null ? "" : null));
         return;
       }
+      if (e.altKey && !e.ctrlKey && e.key.toLowerCase() === "t") {
+        e.preventDefault();
+        setModeTable((v) => {
+          if (!v) setPage("aventure");
+          return !v;
+        });
+        return;
+      }
       if (e.altKey && e.key.toLowerCase() === "n") {
         e.preventDefault();
         setPanneauNotes((v) => !v);
@@ -221,7 +231,7 @@ export function App() {
     };
     window.addEventListener("keydown", clavier);
     return () => window.removeEventListener("keydown", clavier);
-  }, [agir, allerEspace]);
+  }, [agir, allerEspace, setPage]);
 
   const fermerPalette = useCallback(() => setPalette(null), []);
 
@@ -247,6 +257,7 @@ export function App() {
         { id: "notes", titre: panneauNotes ? "Fermer le panneau de notes" : "Ouvrir le panneau de notes", raccourci: "Alt+N", icone: "notes", executer: () => setPanneauNotes((v) => !v) },
         { id: "simuler", titre: "Simuler (essayer sans enregistrer)", icone: "fiole", desactivee: !!etat.simulation, executer: () => agir(api.simulation("demarrer")) },
         { id: "groupe", titre: groupeVisible ? "Masquer le bandeau du groupe" : "Afficher le bandeau du groupe", sous: "PV, CA et états des PJ en aventure, sur toutes les pages", icone: "personnages", executer: () => setGroupeVisible(!groupeVisible) },
+        { id: "mode-table", titre: modeTable ? "Quitter le mode table" : "Mode table (aventure en grand, sans barres)", raccourci: "Alt+T", icone: "aventure", executer: () => { if (!modeTable) setPage("aventure"); setModeTable(!modeTable); } },
         { id: "plein-ecran", titre: "Plein écran", raccourci: "F11", icone: "parametres", executer: () => api.basculerPleinEcran() },
       ]
     : [];
@@ -314,7 +325,7 @@ export function App() {
   const espaces = disposition === "espaces";
 
   return (
-    <div className={"coquille" + (espaces ? " disposition-espaces" : "")}>
+    <div className={"coquille" + (espaces ? " disposition-espaces" : "") + (modeTable && pageActive === "aventure" ? " mode-table" : "")}>
       {!espaces && (
       <nav className="navigation" aria-label="Navigation principale">
         <div className="marque">
@@ -512,6 +523,16 @@ export function App() {
         />
       )}
       <HoteConfirmation />
+      {pageActive === "aventure" && entete && (
+        <button
+          type="button"
+          className={"bouton bascule-mode-table" + (modeTable ? " principal" : "")}
+          onClick={() => setModeTable((v) => !v)}
+          title="Mode table : l'aventure en grand, sans barres (Alt+T)"
+        >
+          {modeTable ? "Quitter le mode table" : "Mode table"} <kbd>Alt T</kbd>
+        </button>
+      )}
 
       <div className="notifications" aria-live="polite">
         {notifs.map((n) => (

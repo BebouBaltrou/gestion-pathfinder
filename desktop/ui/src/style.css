@@ -921,3 +921,13 @@ kbd {
   .heros-tete { grid-template-columns: auto 1fr; }
   .heros-chiffres, .heros-liens { grid-column: 1 / -1; flex-direction: row; }
 }
+
+/* ================================================================= V2 : mode table (Alt+T) */
+.mode-table .navigation, .mode-table .barre-espaces, .mode-table .sous-navigation,
+.mode-table .barre-haut, .mode-table .bandeau-groupe { display: none; }
+.mode-table .page.aventure { max-width: none; zoom: 1.18; padding-top: 18px; }
+.bascule-mode-table {
+  position: fixed; left: 286px; bottom: 22px; z-index: 40; height: 44px; gap: 8px;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+}
+.disposition-espaces .bascule-mode-table, .mode-table .bascule-mode-table { left: 22px; }

@@ -221,8 +221,8 @@ ouvre les paramètres, **Ctrl+K** ouvre tout le reste. Chaque espace retient la 
 
 | Étape | Contenu | Effort |
 |---|---|---|
-| A | **Fiche de personnage « vivante »** : une seule page par héros (fiche, inventaire, sorts, journal), en onglets internes, avec tous les liens vers les règles | L |
-| B | **Mode table plein écran** pour le combat : grandes cartes PJ, boutons Dégâts / Soin / Tour suivant, initiative en frise | M |
+| A | **Fiche de personnage « vivante »** : une seule page par héros (fiche, inventaire, sorts, journal), en onglets internes, avec tous les liens vers les règles | L — **amorcé (en-tête de héros)** |
+| B | **Mode table plein écran** pour le combat : grandes cartes PJ, boutons Dégâts / Soin / Tour suivant, initiative en frise | M — **amorcé (Alt+T)** |
 | C | **Tour de gestion guidé** pour l'intermède (assistant pas à pas) | M |
 | D | **Frise chronologique** de la Chronique (séances, combats, achats, niveaux) | M |
 | E | Harmoniser les anciennes pages sur la nouvelle grille (sortir les 270 styles en ligne, cartes communes) | M |
@@ -247,6 +247,11 @@ Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de ve
   tests de prestige, alertes des localités, montées de niveau, règles à trancher), **chantiers en
   cours** avec barre d'avancement, **dernièrement** (fil des 7 dernières opérations), **notes
   épinglées**, **tuiles des espaces** avec leurs pages.
+- **Espace Héros** : bandeau des personnages en médaillons (portrait ou initiale, point doré si un
+  niveau attend), grand en-tête du héros choisi (race, classes, lieu, or, prestige ; niveau, PV, CA, XP
+  en grands chiffres ; accès direct à l'inventaire et à l'aventure), création dans une fenêtre.
+- **Mode table** (Alt+T, ou le bouton en bas à gauche de la page Aventure) : l'aventure seule, agrandie,
+  sans barres ; F11 pour le plein écran de Windows.
 - Transitions douces entre les pages.
 
 ### Retrouver et comprendre
