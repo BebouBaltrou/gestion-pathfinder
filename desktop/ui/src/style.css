@@ -688,3 +688,15 @@ kbd {
 .bandeau-anomalies strong { color: var(--orange); }
 .bandeau-anomalies p { margin: 6px 0; }
 .bandeau-anomalies ul { margin: 4px 0 2px; padding-left: 22px; font-family: var(--police); }
+
+/* ----------------------------------------------------------------- suivi des points (v2) */
+.suivi-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 14px; }
+.suivi-filtres input { flex: 1; min-width: 160px; }
+.suivi-statut {
+  font: 600 13px var(--police); padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  color: var(--texte-doux); background: transparent; border: 1px solid var(--bord-fort);
+}
+.suivi-statut.actif { color: var(--couleur); border-color: var(--couleur); background: color-mix(in srgb, var(--couleur) 12%, transparent); }
+.suivi-badge { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; color: var(--couleur); border: 1px solid var(--couleur); }
+.suivi-domaine { color: var(--or); }
+.suivi-point { gap: 6px; }

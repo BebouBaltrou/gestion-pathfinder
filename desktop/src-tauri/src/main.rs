@@ -590,6 +590,12 @@ fn rechercher_regles(requete: String) -> Vec<vues::recherche::ResultatRegle> {
     vues::recherche::rechercher_regles(&requete, 30)
 }
 
+/// Règles en suspens relevées dans les documents de travail (`docs/POINTS_A_CONFIRMER_*.md`).
+#[tauri::command]
+fn suivi_points() -> vues::suivi_points::SuiviPoints {
+    vues::suivi_points::suivi_points()
+}
+
 #[tauri::command]
 fn page_points(s: S) -> vues::points::PagePoints {
     let x = session(&s);
@@ -809,6 +815,7 @@ fn main() {
             page_historique,
             page_points,
             rechercher_regles,
+            suivi_points,
             page_referentiel,
             page_parametres,
             page_modeles,

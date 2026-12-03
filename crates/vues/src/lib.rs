@@ -24,6 +24,7 @@ pub mod recettes;
 pub mod recherche;
 pub mod referentiel;
 pub mod statistiques;
+pub mod suivi_points;
 pub mod tableau;
 pub mod ventes;
 

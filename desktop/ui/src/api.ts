@@ -749,6 +749,11 @@ export type ResultatRegle = {
   texte: string;
 };
 
+/** Règles en suspens des documents de travail (`docs/POINTS_A_CONFIRMER_*.md`). */
+export type StatutPointDoc = "aConfirmer" | "aValider" | "tranche" | "sur" | "note";
+export type PointDoc = { domaine: string; fichier: string; section: string; numero: string; texte: string; statut: StatutPointDoc };
+export type SuiviPoints = { points: PointDoc[]; aConfirmer: number; aValider: number; tranches: number };
+
 declare const __MOCK__: boolean;
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -862,6 +867,7 @@ export const api = {
 
   pageHistorique: () => appeler<PageHistorique | null>("page_historique"),
   pagePoints: () => appeler<PagePoints>("page_points"),
+  suiviPoints: () => appeler<SuiviPoints>("suivi_points"),
   rechercherRegles: (requete: string) => appeler<ResultatRegle[]>("rechercher_regles", { requete }),
   pageReferentiel: () => appeler<PageReferentiel>("page_referentiel"),
   pageParametres: () => appeler<PageParametres | null>("page_parametres"),
@@ -1081,6 +1087,20 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
   if (inventaire) return inventaire;
   const date = (j: number) => `${["lunedi", "marnedi", "mercantdi", "juredi", "ventdi", "astredi", "solardi"][j % 7]} ${j - 10} Rova 4712 AR`;
   switch (cmd) {
+    case "page_points":
+      return Promise.resolve<PagePoints>({ avertissementsMasques: false, controles: [], total: 0, ouverts: 0, points: [] });
+    case "suivi_points":
+      return Promise.resolve<SuiviPoints>({
+        aConfirmer: 1,
+        aValider: 1,
+        tranches: 1,
+        points: [
+          { domaine: "Combat", fichier: "(aperçu)", section: "Santé (exemple)", numero: "6", texte: "Point d'exemple **à confirmer**.", statut: "aConfirmer" },
+          { domaine: "Sorts", fichier: "(aperçu)", section: "Exemple", numero: "3", texte: "Lecture d'exemple.", statut: "aValider" },
+          { domaine: "Fiches", fichier: "(aperçu)", section: "Exemple", numero: "4", texte: "Décision d'exemple.", statut: "tranche" },
+          { domaine: "Combat", fichier: "(aperçu)", section: "Santé (exemple)", numero: "1", texte: "Règle sûre d'exemple.", statut: "sur" },
+        ],
+      });
     case "rechercher_regles":
       return Promise.resolve(reglesExemple(String(args?.requete ?? "")));
     case "etat_app":
