@@ -225,9 +225,9 @@ ouvre les paramètres, **Ctrl+K** ouvre tout le reste. Chaque espace retient la 
 | B | **Mode table plein écran** pour le combat : grandes cartes PJ, boutons Dégâts / Soin / Tour suivant, initiative en frise | M — **fait en V2 test** (Alt+T ; Dégâts, Soin et Tour suivant en grand) |
 | C | **Tour de gestion guidé** pour l'intermède (assistant pas à pas) | M — **fait en V2 test** |
 | D | **Frise chronologique** de la Chronique (séances, combats, achats, niveaux) | M — **fait en V2 test** (Historique en frise par jour) |
-| E | Harmoniser les anciennes pages sur la nouvelle grille (sortir les 270 styles en ligne, cartes communes) | M — **amorcé** (titres, sections, largeur commune) ; reste les styles en ligne |
+| E | Harmoniser les anciennes pages sur la nouvelle grille (sortir les 270 styles en ligne, cartes communes) | M — **fait en V2 test** (titres, sections, largeur ; 152 styles en ligne → 21 valeurs calculées) |
 | F | Découper `Combat.tsx`, `FicheComplete.tsx`, `fiche.rs` pour accélérer les évolutions | M |
-| G | Instantanés d'état et migrations de sauvegarde (fiabilité 2 et 5 du § 5) | M |
+| G | Instantanés d'état et migrations de sauvegarde (fiabilité 2 et 5 du § 5) | M — **fait en V2 test** |
 
 ---
 
@@ -296,6 +296,25 @@ Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de ve
 - Nouveaux modules testés : `vues::recherche`, `vues::suivi_points`, résumé de séance,
   rapport de rejeu (+11 tests) ; l'essai de bout en bout vérifie aussi ces nouveautés.
 
+### Dernières additions
+
+- **Fiche imprimable** : bouton « Imprimer » sur l'en-tête du héros ; la page sort en noir sur blanc,
+  sans barres ni boutons (« Microsoft Print to PDF » pour un PDF).
+- **Dés intégrés** aux saisies : « 🎲 Lancer d20 » à côté des jets de d20 (sauvegardes, stabilisation…),
+  et un champ « 2d6+3 » + « Lancer » à côté des totaux (dégâts, soins). La saisie d'un vrai dé reste possible.
+- **Styles des anciennes pages** (Biens, Bâtiments, Recettes, Organisations) rangés en classes communes.
+- **Instantanés d'état** : annuler / rétablir / ouvrir ne rejouent plus tout l'historique (un
+  instantané toutes les 50 opérations) ; résultat vérifié identique au rejeu complet par des tests.
+- **Migrations de sauvegarde versionnées** : chaîne explicite 1 → 2 → 3, et un fichier d'une version
+  plus récente est refusé avec un message clair au lieu d'une erreur technique (tests).
+
+### Laissé de côté faute de règle sourcée (à décider)
+
+- **Contresort, dissipation, résistance à la magie** : demandent les règles du Manuel (chapitre
+  Magie) ; à relever et faire valider avant tout code.
+- **Ennemis modélisés** : demandent les fiches de monstres (Bestiaire, hors périmètre) ; une version
+  « saisie libre » (nom, PV, CA tapés à la main) est possible sans règle si Antoine la veut.
+
 ### Choix faits sans validation (tous modifiables)
 
 - Noms des espaces (« Ce soir », « Héros », « Chronique », « Bibliothèque ») et répartition des pages.
@@ -316,5 +335,5 @@ Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de ve
   est conseillée.
 - Avec les **Build Tools de Visual Studio** (charge « Développement Desktop en C++ »), `npx.cmd tauri dev`
   dans `desktop/` lance l'application avec rechargement à chaud.
-- Ordre conseillé : finir E (sortir les styles en ligne de Biens, Bâtiments, Recettes, Organisations)
-  → F et G (technique) → nouvelles idées du § 5 (préparation des sorts, fiche imprimable).
+- Ordre conseillé : F (découper les gros fichiers) → adversaires en saisie libre → règles de
+  contresort et dissipation (à sourcer) → préparation des sorts du jour.
