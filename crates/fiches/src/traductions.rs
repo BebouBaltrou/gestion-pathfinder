@@ -236,6 +236,16 @@ impl Traductions {
         self.sorts.get(nom_en)
     }
 
+    /// Tous les sorts traduits (nom anglais, texte français), triés par nom anglais.
+    pub fn tous_les_sorts(&self) -> impl Iterator<Item = (&str, &SortFr)> {
+        self.sorts.iter().map(|(k, v)| (k.as_str(), v))
+    }
+
+    /// Tous les dons traduits (nom anglais, texte français), triés par nom anglais.
+    pub fn tous_les_dons(&self) -> impl Iterator<Item = (&str, &DonFr)> {
+        self.dons.iter().map(|(k, v)| (k.as_str(), v))
+    }
+
     /// Nom et texte français d'un trait racial, d'après son nom anglais.
     pub fn trait_racial(&self, race: &str, nom_en: &str) -> Option<(&str, &str)> {
         let t = &self.races["races"][race]["traits"][nom_en];

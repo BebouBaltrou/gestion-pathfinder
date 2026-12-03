@@ -736,6 +736,17 @@ export type VueRecettes = {
 /** Ce qu'un transfert déplace (l'Influence ne se transfère pas, GC p. 81). */
 export type RessourceTransfert = "po" | "marchandises" | "travail" | "magie";
 
+/** Un résultat de la recherche de règles (palette Ctrl+K) : textes et sources du livre. */
+export type ResultatRegle = {
+  genre: "etat" | "sort" | "don";
+  cle: string;
+  titre: string;
+  sousTitre: string;
+  source: string | null;
+  details: [string, string][];
+  texte: string;
+};
+
 declare const __MOCK__: boolean;
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -849,6 +860,7 @@ export const api = {
 
   pageHistorique: () => appeler<PageHistorique | null>("page_historique"),
   pagePoints: () => appeler<PagePoints>("page_points"),
+  rechercherRegles: (requete: string) => appeler<ResultatRegle[]>("rechercher_regles", { requete }),
   pageReferentiel: () => appeler<PageReferentiel>("page_referentiel"),
   pageParametres: () => appeler<PageParametres | null>("page_parametres"),
   pageModeles: () => appeler<PageModeles>("page_modeles"),
@@ -1067,6 +1079,8 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
   if (inventaire) return inventaire;
   const date = (j: number) => `${["lunedi", "marnedi", "mercantdi", "juredi", "ventdi", "astredi", "solardi"][j % 7]} ${j - 10} Rova 4712 AR`;
   switch (cmd) {
+    case "rechercher_regles":
+      return Promise.resolve(reglesExemple(String(args?.requete ?? "")));
     case "etat_app":
       return Promise.resolve<EtatApp>({
         entete: {
@@ -1308,4 +1322,15 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
     default:
       return Promise.resolve(ok(`(aperçu) ${cmd}`));
   }
+}
+
+/** Aperçu seulement : trois fiches d'exemple (les vraies viennent du Manuel des joueurs). */
+function reglesExemple(requete: string): ResultatRegle[] {
+  const tout: ResultatRegle[] = [
+    { genre: "etat", cle: "bleed", titre: "Saignement", sousTitre: "État préjudiciable", source: "(aperçu)", details: [], texte: "Texte d'exemple de l'état." },
+    { genre: "sort", cle: "Slow", titre: "Lenteur", sousTitre: "Transmutation · Bar 3, Ens/Mag 3", source: "(aperçu)", details: [["Portée", "courte"], ["Durée", "1 round/niveau"]], texte: "Texte d'exemple du sort." },
+    { genre: "don", cle: "Power Attack", titre: "Attaque en puissance", sousTitre: "Don d'exemple", source: "(aperçu)", details: [["Conditions", "For 13"]], texte: "Texte d'exemple du don." },
+  ];
+  const q = requete.trim().toLowerCase();
+  return q.length < 2 ? [] : tout.filter((r) => r.titre.toLowerCase().includes(q) || r.cle.toLowerCase().includes(q));
 }

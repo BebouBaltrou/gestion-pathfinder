@@ -21,6 +21,7 @@ pub mod personnages;
 pub mod points;
 pub mod prestige_don;
 pub mod recettes;
+pub mod recherche;
 pub mod referentiel;
 pub mod statistiques;
 pub mod tableau;

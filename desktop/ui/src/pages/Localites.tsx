@@ -13,6 +13,7 @@ import {
 } from "../api";
 import { icones } from "../icones";
 import { BlocCapitaux } from "./Tableau";
+import { confirmer } from "../composants/Confirmation";
 
 const SAISIE_VIDE: SaisieLocalite = {
   nom: "",
@@ -192,7 +193,7 @@ function Detail({ l, p, outils }: { l: FicheLocalite; p: PageLocalites; outils: 
           <button
             className="bouton danger"
             onClick={async () => {
-              if (window.confirm(await api.avertissementSuppressionLocalite(l.id))) outils.agir(api.supprimerLocalite(l.id));
+              if (await confirmer(await api.avertissementSuppressionLocalite(l.id), { titre: `Supprimer ${l.nom}`, ok: "Supprimer", danger: true })) outils.agir(api.supprimerLocalite(l.id));
             }}
           >
             Supprimer {l.nom}…

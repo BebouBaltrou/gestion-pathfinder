@@ -7,6 +7,7 @@ import { FicheComplete } from "./fiche/FicheComplete";
 import { ImportPdf } from "./fiche/ImportPdf";
 import { LimiteErreur } from "../composants/LimiteErreur";
 import { SuiviPersonnage } from "./SuiviPersonnage";
+import { prendreDemande } from "../lien-interne";
 
 /** Liste des personnages joueurs et, pour celui choisi, sa fiche. */
 export function Personnages({ outils }: { outils: Outils }) {
@@ -20,9 +21,13 @@ export function Personnages({ outils }: { outils: Outils }) {
   const [po, setPo] = useState("0");
 
   useEffect(() => {
+    // Un lien interne (« [[pj:2]] », palette Ctrl+K) peut demander un personnage précis.
+    const demande = Number(prendreDemande("pj") ?? NaN);
     api.listePersonnages().then((l) => {
       setListe(l);
-      setChoisi((c) => (c !== null && l.some((p) => p.id === c) ? c : (l[0]?.id ?? null)));
+      setChoisi((c) =>
+        l.some((p) => p.id === demande) ? demande : c !== null && l.some((p) => p.id === c) ? c : (l[0]?.id ?? null),
+      );
     });
   }, [outils.version]);
 

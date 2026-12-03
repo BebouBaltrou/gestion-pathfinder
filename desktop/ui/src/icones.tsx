@@ -179,6 +179,23 @@ export const icones: Record<string, (p: P) => ReactElement> = {
       <path d="M7 15h10" />
     </Icone>
   ),
+  recherche: (p) => (
+    <Icone {...p}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20 20-4.2-4.2" />
+    </Icone>
+  ),
+  livre: (p) => (
+    <Icone {...p}>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+      <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+    </Icone>
+  ),
+  eclair: (p) => (
+    <Icone {...p}>
+      <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+    </Icone>
+  ),
   fermer: (p) => (
     <Icone {...p}>
       <path d="M6 6l12 12M18 6 6 18" />

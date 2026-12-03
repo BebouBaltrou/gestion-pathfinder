@@ -16,6 +16,7 @@ import { DialogueRechargeBaton } from "./aventure/DialogueRechargeBaton";
 import { DialogueLancerHorsCombat } from "./aventure/DialogueLancerHorsCombat";
 import { DialogueFormeAnimale } from "./aventure/Invocations";
 import { SaisieNombre } from "../composants/jeu";
+import { confirmer } from "../composants/Confirmation";
 
 type Ouvert =
   | { genre: "sante"; pj: number; mode: "degats" | "soin" | "temp" | "continu" }
@@ -70,8 +71,8 @@ export function Aventure({ outils }: { outils: Outils }) {
         </button>
         <button
           className="bouton danger"
-          onClick={() => {
-            if (window.confirm("Terminer l'aventure ? Les personnages et la campagne restent ; seule l'horloge d'aventure s'arrête (annulable).")) outils.agir(api.aventureTerminer());
+          onClick={async () => {
+            if (await confirmer("Terminer l'aventure ? Les personnages et la campagne restent ; seule l'horloge d'aventure s'arrête (annulable).", { titre: "Terminer l'aventure", ok: "Terminer", danger: true })) outils.agir(api.aventureTerminer());
           }}
         >
           Terminer l'aventure

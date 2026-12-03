@@ -26,6 +26,7 @@ import { CartePj } from "./CartePj";
 import { BlocInvocations, DialogueConvocation, DialogueForme, DialogueFormeAnimale } from "./Invocations";
 import { BlocRecompenses, EtatRecompenses, recompensesVides, versRecompenses } from "./Recompenses";
 import { ChoixDuree, DialogueEffet, DialogueObjet, DialogueSante, dureeDe, Envoyer } from "./dialogues";
+import { confirmer } from "../../composants/Confirmation";
 
 type Ouvert =
   | { g: "sante"; pj: number; mode: "degats" | "soin" | "temp" | "continu" }
@@ -1186,7 +1187,7 @@ function DialogueFin({ vue, outils, onFermer }: { vue: CombatVue; outils: Outils
             className={"bouton " + (mode === "abandon" ? "danger" : "principal")}
             disabled={mode === "partiel" && choisis.length === 0}
             onClick={async () => {
-              if (mode === "abandon" && !window.confirm("Abandonner le combat ? Rien ne sera reporté dans la campagne et l'horloge reste au début du combat.")) return;
+              if (mode === "abandon" && !(await confirmer("Abandonner le combat ? Rien ne sera reporté dans la campagne et l'horloge reste au début du combat.", { titre: "Abandonner le combat", ok: "Abandonner", danger: true }))) return;
               const destinataires = mode === "partiel" ? choisis : vue.personnages.map((p) => p.id);
               const r = await outils.agir(
                 api.combatTerminer(

@@ -584,6 +584,12 @@ fn page_historique(s: S) -> Option<vues::historique::PageHistorique> {
         .map(|c| vues::historique::page_historique(c, &r))
 }
 
+/// Palette Ctrl+K : sorts, dons et états du Manuel des joueurs (textes et sources du livre).
+#[tauri::command]
+fn rechercher_regles(requete: String) -> Vec<vues::recherche::ResultatRegle> {
+    vues::recherche::rechercher_regles(&requete, 30)
+}
+
 #[tauri::command]
 fn page_points(s: S) -> vues::points::PagePoints {
     let x = session(&s);
@@ -802,6 +808,7 @@ fn main() {
             recruter_partisan,
             page_historique,
             page_points,
+            rechercher_regles,
             page_referentiel,
             page_parametres,
             page_modeles,

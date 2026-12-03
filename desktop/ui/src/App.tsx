@@ -25,6 +25,9 @@ import { Aventure } from "./pages/Aventure";
 import { Tableau } from "./pages/Tableau";
 import { Organigramme } from "./pages/Organigramme";
 import { Statistiques } from "./pages/Statistiques";
+import { Palette, type ActionPalette } from "./composants/Palette";
+import { HoteConfirmation } from "./composants/Confirmation";
+import { EVENEMENT_REGLE, type DemandeLien } from "./lien-interne";
 
 export type Page =
   | "tableau" | "statistiques" | "aventure" | "recettes" | "historique" | "notes"
@@ -45,6 +48,29 @@ export const NOMS_PAGES: Record<Page, string> = Object.fromEntries(
   NAVIGATION.flatMap((g) => g.pages),
 ) as Record<Page, string>;
 
+/** Pages favorites, ouvertes par Alt+1 à Alt+5. */
+const FAVORITES: Page[] = ["aventure", "tableau", "personnages", "inventaire", "notes"];
+
+// La dernière page ouverte est retrouvée au lancement suivant (sur cet ordinateur).
+const CLE_PAGE = "gestion-pathfinder.page";
+const TOUTES_PAGES = NAVIGATION.flatMap((g) => g.pages.map(([id]) => id));
+
+function pageEnregistree(): Page {
+  try {
+    const p = window.localStorage.getItem(CLE_PAGE) as Page | null;
+    return p && TOUTES_PAGES.includes(p) ? p : "tableau";
+  } catch {
+    return "tableau";
+  }
+}
+
+/** Rend lisible une erreur technique (texte brut d'exception) avant de l'afficher. */
+function messageErreur(err: unknown): string {
+  const brut = err instanceof Error ? err.message : String(err);
+  const texte = brut.replace(/^Error:\s*/, "").trim();
+  return texte ? `Action impossible : ${texte}` : "Action impossible (erreur inconnue).";
+}
+
 type Notification = { id: number; genre: "ok" | "erreur" | "alerte"; texte: string };
 
 /** Contexte passé aux pages : agir, puis tout se rafraîchit. */
@@ -57,9 +83,19 @@ export type Outils = {
 
 export function App() {
   const [etat, setEtat] = useState<EtatApp | null>(null);
-  const [page, setPage] = useState<Page>("tableau");
+  const [page, setPageBrute] = useState<Page>(pageEnregistree);
+  const setPage = useCallback((p: Page) => {
+    setPageBrute(p);
+    try {
+      window.localStorage.setItem(CLE_PAGE, p);
+    } catch {
+      /* sans stockage, la page n'est pas retrouvée au prochain lancement */
+    }
+  }, []);
   const [version, setVersion] = useState(0);
   const [panneauNotes, setPanneauNotes] = useState(false);
+  // Palette Ctrl+K : null = fermée, sinon la recherche de départ
+  const [palette, setPalette] = useState<string | null>(null);
   const [notifs, setNotifs] = useState<Notification[]>([]);
   const prochain = useRef(1);
 
@@ -74,9 +110,9 @@ export function App() {
       const e = await api.etatApp();
       setEtat(e);
       setVersion((v) => v + 1);
-      if (!e.entete) setPage("campagnes");
+      if (!e.entete) setPageBrute("campagnes"); // sans mémoriser : la page choisie revient à l'ouverture
     } catch (err) {
-      notifier("erreur", String(err));
+      notifier("erreur", messageErreur(err));
     }
   }, [notifier]);
 
@@ -88,7 +124,7 @@ export function App() {
         await rafraichir();
         return r;
       } catch (err) {
-        notifier("erreur", String(err));
+        notifier("erreur", messageErreur(err));
         return null;
       }
     },
@@ -112,12 +148,33 @@ export function App() {
     setNotesMaj(notesDepuisDerniereVersion(VERSION));
   }, []);
 
+  // Liens de notes vers une règle (« [[sort:Slow|Lenteur]] ») : la palette s'ouvre sur sa fiche.
+  useEffect(() => {
+    const ouvrir = (e: Event) => {
+      const d = (e as CustomEvent<DemandeLien>).detail;
+      if (d?.cible) setPalette(d.cible);
+    };
+    window.addEventListener(EVENEMENT_REGLE, ouvrir);
+    return () => window.removeEventListener(EVENEMENT_REGLE, ouvrir);
+  }, []);
+
+  // Raccourcis : Ctrl+K (palette, partout), Alt+N (notes), Alt+1…5 (pages favorites),
   // Ctrl+Z / Ctrl+Y (hors des champs de saisie)
   useEffect(() => {
     const clavier = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPalette((v) => (v === null ? "" : null));
+        return;
+      }
       if (e.altKey && e.key.toLowerCase() === "n") {
         e.preventDefault();
         setPanneauNotes((v) => !v);
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && /^[1-5]$/.test(e.key)) {
+        e.preventDefault();
+        setPage(FAVORITES[Number(e.key) - 1]);
         return;
       }
       const cible = e.target as HTMLElement | null;
@@ -134,14 +191,34 @@ export function App() {
     };
     window.addEventListener("keydown", clavier);
     return () => window.removeEventListener("keydown", clavier);
-  }, [agir]);
+  }, [agir, setPage]);
 
-  if (!etat) return <div className="coquille" />;
+  const fermerPalette = useCallback(() => setPalette(null), []);
+
+  if (!etat)
+    return (
+      <div className="coquille chargement-app" role="status">
+        <span className="palette-attente" aria-hidden="true" /> Ouverture de la campagne…
+      </div>
+    );
 
   const entete = etat.entete;
   const pastilles = new Map(entete?.pastilles ?? []);
   const outils: Outils = { agir, aller: setPage, version, etat };
   const pageActive: Page = entete ? page : "campagnes";
+  const bloque = etat.combatEnCours;
+  const actionsPalette: ActionPalette[] = entete
+    ? [
+        { id: "jour", titre: "Jour suivant", sous: "Avancer d'un jour", icone: "suivant", desactivee: bloque, executer: () => agir(api.avancer(1)) },
+        { id: "semaine", titre: "Avancer de 7 jours", icone: "calendrier", desactivee: bloque, executer: () => agir(api.avancer(7)) },
+        { id: "mois", titre: "Avancer de 30 jours", icone: "calendrier", desactivee: bloque, executer: () => agir(api.avancer(30)) },
+        { id: "annuler", titre: entete.derniereAction ? `Annuler : ${entete.derniereAction}` : "Annuler", raccourci: "Ctrl+Z", icone: "annuler", desactivee: !entete.peutAnnuler || bloque, executer: () => agir(api.annuler()) },
+        { id: "retablir", titre: "Rétablir", raccourci: "Ctrl+Y", icone: "retablir", desactivee: !entete.peutRetablir || bloque, executer: () => agir(api.retablir()) },
+        { id: "notes", titre: panneauNotes ? "Fermer le panneau de notes" : "Ouvrir le panneau de notes", raccourci: "Alt+N", icone: "notes", executer: () => setPanneauNotes((v) => !v) },
+        { id: "simuler", titre: "Simuler (essayer sans enregistrer)", icone: "fiole", desactivee: !!etat.simulation, executer: () => agir(api.simulation("demarrer")) },
+        { id: "plein-ecran", titre: "Plein écran", raccourci: "F11", icone: "parametres", executer: () => api.basculerPleinEcran() },
+      ]
+    : [];
 
   return (
     <div className="coquille">
@@ -187,6 +264,14 @@ export function App() {
           </div>
           {entete && (
             <>
+              <button
+                className="bouton bouton-recherche"
+                title="Chercher une page, un personnage, une note ou une règle du livre (Ctrl+K)"
+                onClick={() => setPalette("")}
+              >
+                {icones.recherche({})} <span className="masquable">Rechercher…</span>
+                <kbd className="masquable">Ctrl K</kbd>
+              </button>
               <div className="date" title={`Jour ${entete.jour} de la campagne`}>
                 {icones.calendrier({ taille: 18 })}
                 <strong>{entete.date}</strong>
@@ -273,7 +358,7 @@ export function App() {
                     setProgressionMaj({ recu: 0, total: null, fini: false });
                     maj.installer(setProgressionMaj).catch((erreur) => {
                       setProgressionMaj(null);
-                      window.alert(`Échec de la mise à jour : ${String(erreur)}`);
+                      notifier("erreur", `Échec de la mise à jour : ${messageErreur(erreur)}`);
                     });
                   }}
                 >
@@ -333,6 +418,18 @@ export function App() {
       </div>
 
       {panneauNotes && entete && <PanneauNotes outils={outils} onFermer={() => setPanneauNotes(false)} />}
+
+      {palette !== null && (
+        <Palette
+          key={palette}
+          outils={outils}
+          pages={NAVIGATION.flatMap((g) => g.pages).filter(([id]) => entete || id === "campagnes")}
+          actions={actionsPalette}
+          requeteInitiale={palette}
+          onFermer={fermerPalette}
+        />
+      )}
+      <HoteConfirmation />
 
       <div className="notifications" aria-live="polite">
         {notifs.map((n) => (

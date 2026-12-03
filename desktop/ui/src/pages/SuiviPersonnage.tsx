@@ -3,6 +3,7 @@ import type { Outils } from "../App";
 import { api, PagePersonnages } from "../api";
 import type { LignePersonnage } from "../fiche-types";
 import { ChampMontant } from "./Localites";
+import { confirmer } from "../composants/Confirmation";
 
 /**
  * Suivi d'un personnage dans l'intermède : où il se trouve (usure des capitaux et des
@@ -87,8 +88,8 @@ export function SuiviPersonnage({ outils, pj }: { outils: Outils; pj: LignePerso
         <div className="ligne operation">
           <button
             className="bouton danger"
-            onClick={() => {
-              if (window.confirm(`Supprimer ${pj.nom} ?\n\nSon compte, sa fiche et ses liens (acolyte, partisans) disparaissent de la campagne.\n\nVous pourrez annuler juste après avec le bouton « Annuler ».`)) {
+            onClick={async () => {
+              if (await confirmer(`Supprimer ${pj.nom} ?\n\nSon compte, sa fiche et ses liens (acolyte, partisans) disparaissent de la campagne.\n\nVous pourrez annuler juste après avec le bouton « Annuler ».`, { titre: `Supprimer ${pj.nom}`, ok: "Supprimer", danger: true })) {
                 outils.agir(api.supprimerPersonnage(pj.id));
               }
             }}
