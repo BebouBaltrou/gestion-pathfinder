@@ -1,0 +1,23 @@
+/* Impression (fiche de héros, résumé, toute page) : seule la page compte, en noir sur blanc.
+   Sous Windows, « Microsoft Print to PDF » donne un PDF de la fiche. */
+@media print {
+  @page { margin: 14mm; }
+  :root, :root[data-theme] {
+    --fond: #fff !important; --fond-barre: #fff !important; --panneau: #fff !important;
+    --carte: #fff !important; --carte-2: #f3f3f3 !important; --bord: #c8c8c8 !important; --bord-fort: #999 !important;
+    --texte: #111 !important; --texte-fort: #000 !important; --texte-doux: #444 !important; --texte-moyen: #222 !important;
+    --or: #6b4300 !important; --or-clair: #6b4300 !important;
+    color-scheme: light;
+  }
+  html, body, #racine, .coquille, .zone-principale, .contenu, .transition-page {
+    height: auto !important; overflow: visible !important; display: block !important; background: #fff !important;
+  }
+  .transition-page { opacity: 1 !important; transform: none !important; }
+  .navigation, .barre-espaces, .sous-navigation, .barre-haut, .bandeau-groupe, .bandeau-simulation,
+  .bandeau-anomalies, .notifications, .bascule-mode-table, .palette-voile, .tour-gestion, .panneau-notes,
+  .heros-bandeau, .heros-onglets, .heros-liens, .voile, button, .bouton, input[type="file"] { display: none !important; }
+  .page { padding: 0 !important; max-width: none !important; animation: none !important; gap: 12px !important; }
+  .carte, .heros-tete, .section { box-shadow: none !important; break-inside: avoid; }
+  .heros-tete { background: #fff !important; border: 1px solid #999 !important; }
+  * { animation: none !important; transition: none !important; }
+}

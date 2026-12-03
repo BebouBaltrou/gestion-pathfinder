@@ -181,6 +181,9 @@ export function Personnages({ outils }: { outils: Outils }) {
           )}
           <div className="heros-liens">
             <button className="bouton" onClick={() => outils.aller("aventure")}>Aventure</button>
+            <button className="bouton" onClick={() => window.print()} title="Imprimer l'onglet affiché (ou l'enregistrer en PDF avec « Microsoft Print to PDF »)">
+              Imprimer
+            </button>
           </div>
         </header>
       )}

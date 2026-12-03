@@ -7,6 +7,7 @@ import { ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { AlerteVue, EffetVue, EtatVue, PjAventure, SanteCode } from "../aventure-types";
 import "../jeu.css";
 import { EVENEMENT_REGLE } from "../lien-interne";
+import { estExpressionDes, lancer } from "../des";
 
 // ------------------------------------------------------------------ santé
 
@@ -325,6 +326,18 @@ export function SaisieDe({
     onChange(Number.isInteger(n) && n >= min && n <= max ? n : null);
   };
   const boutons = max <= 20 ? Array.from({ length: max - min + 1 }, (_, i) => min + i) : null;
+  // Dés intégrés (en option : la saisie d'un dé physique reste possible) : un dé simple (1 à N) se lance
+  // d'un clic ; un total (dégâts, soins) se lance à partir d'une expression comme « 2d6+3 ».
+  const deSimple = min === 1 && max >= 2 && max <= 100;
+  const [expression, setExpression] = useState("");
+  const [detail, setDetail] = useState<string | null>(null);
+  const lancerExpression = () => {
+    const j = lancer(expression);
+    if (!j) return setDetail("Expression non comprise (ex. 2d6+3).");
+    const v = Math.max(min, Math.min(max, j.total));
+    setDetail(`${j.expression} : ${j.detail} = ${j.total}`);
+    poser(String(v));
+  };
   return (
     <div className={"saisie-de" + (hors ? " invalide" : "")}>
       <label htmlFor={id}>
@@ -342,6 +355,18 @@ export function SaisieDe({
         aria-invalid={hors}
       />
       {hors && <span className="de-erreur">De {min} à {max}.</span>}
+      {deSimple && (
+        <button type="button" className="bouton mini de-lancer" onClick={() => { const v = 1 + Math.floor(Math.random() * max); setDetail(`d${max} : ${v}`); poser(String(v)); }} title="Lancer le dé virtuel (ou saisir le résultat d'un vrai dé)">
+          🎲 Lancer d{max}
+        </button>
+      )}
+      {!deSimple && !pave && (
+        <div className="de-expression">
+          <input value={expression} onChange={(e) => setExpression(e.target.value)} placeholder="ex. 2d6+3" aria-label="Dés à lancer" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lancerExpression(); } }} />
+          <button type="button" className="bouton mini" disabled={!estExpressionDes(expression)} onClick={lancerExpression}>🎲 Lancer</button>
+        </div>
+      )}
+      {detail && <span className="de-detail">{detail}</span>}
       {pave && boutons && (
         <div className="de-pave" role="group" aria-label={`Touches ${etiquette}`}>
           {boutons.map((n) => (
