@@ -590,6 +590,16 @@ fn rechercher_regles(requete: String) -> Vec<vues::recherche::ResultatRegle> {
     vues::recherche::rechercher_regles(&requete, 30)
 }
 
+/// Résumé de séance (Markdown) des opérations entre deux jours de campagne.
+#[tauri::command]
+fn resume_periode(s: S, du: u32, au: u32) -> Option<String> {
+    let mut x = session(&s);
+    let r = x.r.clone();
+    x.campagne
+        .as_mut()
+        .map(|c| vues::historique::resume_periode(c, &r, du, au))
+}
+
 /// Règles en suspens relevées dans les documents de travail (`docs/POINTS_A_CONFIRMER_*.md`).
 #[tauri::command]
 fn suivi_points() -> vues::suivi_points::SuiviPoints {
@@ -816,6 +826,7 @@ fn main() {
             page_points,
             rechercher_regles,
             suivi_points,
+            resume_periode,
             page_referentiel,
             page_parametres,
             page_modeles,

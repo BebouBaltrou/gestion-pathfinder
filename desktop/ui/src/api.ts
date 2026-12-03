@@ -868,6 +868,7 @@ export const api = {
   pageHistorique: () => appeler<PageHistorique | null>("page_historique"),
   pagePoints: () => appeler<PagePoints>("page_points"),
   suiviPoints: () => appeler<SuiviPoints>("suivi_points"),
+  resumePeriode: (du: number, au: number) => appeler<string | null>("resume_periode", { du, au }),
   rechercherRegles: (requete: string) => appeler<ResultatRegle[]>("rechercher_regles", { requete }),
   pageReferentiel: () => appeler<PageReferentiel>("page_referentiel"),
   pageParametres: () => appeler<PageParametres | null>("page_parametres"),
@@ -1087,6 +1088,16 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
   if (inventaire) return inventaire;
   const date = (j: number) => `${["lunedi", "marnedi", "mercantdi", "juredi", "ventdi", "astredi", "solardi"][j % 7]} ${j - 10} Rova 4712 AR`;
   switch (cmd) {
+    case "resume_periode":
+      return Promise.resolve(`# Résumé de séance
+
+Du **jour ${args?.du}** au **jour ${args?.au}** : 2 opération(s).
+
+## Jour ${args?.du} — (aperçu)
+
+- Jour suivant
+- Recettes encaissées (exemple)
+`);
     case "page_points":
       return Promise.resolve<PagePoints>({ avertissementsMasques: false, controles: [], total: 0, ouverts: 0, points: [] });
     case "suivi_points":
