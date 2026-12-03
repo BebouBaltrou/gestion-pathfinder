@@ -10,6 +10,18 @@ import { SuiviPersonnage } from "./SuiviPersonnage";
 import { prendreDemande } from "../lien-interne";
 import { imagePortrait } from "../composants/Portrait";
 import { Dialogue } from "../composants/jeu";
+import { Inventaire } from "./Inventaire";
+import { Markdown } from "../composants/Markdown";
+import { ouvrirLien } from "../lien-interne";
+import type { NoteVue } from "../notes-types";
+
+type OngletHeros = "fiche" | "inventaire" | "suivi" | "notes";
+const ONGLETS_HEROS: [OngletHeros, string][] = [
+  ["fiche", "Fiche"],
+  ["inventaire", "Inventaire"],
+  ["suivi", "Compte et lieu"],
+  ["notes", "Notes"],
+];
 
 /** Liste des personnages joueurs et, pour celui choisi, sa fiche. */
 export function Personnages({ outils }: { outils: Outils }) {
@@ -19,6 +31,7 @@ export function Personnages({ outils }: { outils: Outils }) {
   const [creation, setCreation] = useState(false);
   const [importPdf, setImportPdf] = useState(false);
   const [nouveau, setNouveau] = useState(false);
+  const [onglet, setOnglet] = useState<OngletHeros>("fiche");
   const [niveauVise, setNiveauVise] = useState(1);
   const [nom, setNom] = useState("");
   const [po, setPo] = useState("0");
@@ -167,19 +180,28 @@ export function Personnages({ outils }: { outils: Outils }) {
             </div>
           )}
           <div className="heros-liens">
-            <button className="bouton" onClick={() => outils.aller("inventaire")}>Inventaire</button>
             <button className="bouton" onClick={() => outils.aller("aventure")}>Aventure</button>
           </div>
         </header>
       )}
 
-      {pj && !fiche && !creation && (
+      {pj && (
+        <div className="heros-onglets" role="tablist" aria-label={`Fiche de ${pj.nom}`}>
+          {ONGLETS_HEROS.map(([id, nom]) => (
+            <button key={id} type="button" role="tab" aria-selected={onglet === id} className={"sous-onglet" + (onglet === id ? " actif" : "")} onClick={() => setOnglet(id)}>
+              {nom}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {pj && onglet === "fiche" && !fiche && !creation && (
         <div className="carte vide">
           <p>Ce personnage n'a pas encore de fiche.</p>
           <button className="bouton principal" onClick={() => setCreation(true)}>Créer la fiche</button>
         </div>
       )}
-      {pj && !fiche && creation && (
+      {pj && onglet === "fiche" && !fiche && creation && (
         <Creation
           outils={outils}
           pj={pj}
@@ -189,12 +211,57 @@ export function Personnages({ outils }: { outils: Outils }) {
           }}
         />
       )}
-      {pj && fiche && (
+      {pj && onglet === "fiche" && fiche && (
         <LimiteErreur cle={pj.id}>
           <FicheComplete outils={outils} pj={pj} fiche={fiche} niveauVise={niveauVise} />
         </LimiteErreur>
       )}
-      {pj && <SuiviPersonnage outils={outils} pj={pj} />}
+      {pj && onglet === "inventaire" && (
+        <LimiteErreur cle={"inv" + pj.id}>
+          <Inventaire outils={outils} pj={pj.id} />
+        </LimiteErreur>
+      )}
+      {pj && onglet === "suivi" && <SuiviPersonnage outils={outils} pj={pj} />}
+      {pj && onglet === "notes" && <NotesHeros outils={outils} id={pj.id} nom={pj.nom} />}
     </div>
+  );
+}
+
+/** Les notes qui parlent du héros (son nom ou un lien [[pj:…]]), et une note rapide à son sujet. */
+function NotesHeros({ outils, id, nom }: { outils: Outils; id: number; nom: string }) {
+  const [notes, setNotes] = useState<NoteVue[]>([]);
+  const [texte, setTexte] = useState("");
+  useEffect(() => {
+    Promise.all([api.listeNotes({ texte: nom }), api.listeNotes({ texte: `[[pj:${id}` })]).then(
+      ([a, b]) => setNotes([...a, ...b.filter((x) => !a.some((y) => y.id === x.id))]),
+      () => setNotes([]),
+    );
+  }, [outils.version, id, nom]);
+  const ajouter = async () => {
+    const r = await outils.agir(api.creerNote("session", null, `Note sur ${nom}`, `[[pj:${id}|${nom}]] — ${texte.trim()}`, [nom]));
+    if (r?.ok) setTexte("");
+  };
+  return (
+    <section className="section heros-notes">
+      <div className="carte pile">
+        <label className="etiquette-champ" htmlFor="note-heros">Note rapide sur {nom}</label>
+        <textarea id="note-heros" className="champ large" rows={3} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Une rencontre, une promesse, un indice…" />
+        <div className="ligne" style={{ justifyContent: "flex-end" }}>
+          <button className="bouton principal" disabled={!texte.trim()} onClick={ajouter}>Ajouter à la feuille de session</button>
+        </div>
+      </div>
+      {notes.length === 0 && <p className="doux">Aucune note ne parle encore de {nom}.</p>}
+      {notes.map((n) => (
+        <article key={n.id} className="carte pile">
+          <div className="ligne" style={{ gap: 10 }}>
+            <strong>{n.titre || "(sans titre)"}</strong>
+            <span className="doux">{n.genreNom} · jour {n.jour}</span>
+            <span className="espace" />
+            <button className="bouton discret" onClick={() => ouvrirLien("note", String(n.id), outils.aller)}>Ouvrir</button>
+          </div>
+          <Markdown texte={n.texte} onLien={(g, c) => ouvrirLien(g, c, outils.aller)} />
+        </article>
+      ))}
+    </section>
   );
 }

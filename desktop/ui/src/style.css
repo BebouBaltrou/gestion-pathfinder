@@ -931,3 +931,8 @@ kbd {
   box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
 }
 .disposition-espaces .bascule-mode-table, .mode-table .bascule-mode-table { left: 22px; }
+
+/* fiche de héros vivante : onglets internes, pages intégrées */
+.heros-onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--bord); margin-bottom: -8px; }
+.heros .page { padding: 0; max-width: none; animation: none; }
+.heros-notes { display: flex; flex-direction: column; gap: 12px; }
