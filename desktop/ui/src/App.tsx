@@ -32,16 +32,18 @@ import { EVENEMENT_REGLE, type DemandeLien } from "./lien-interne";
 import { BarreEspaces } from "./composants/BarreEspaces";
 import { EVENEMENT_TOUR, TourGestion } from "./composants/TourGestion";
 import { Accueil } from "./pages/Accueil";
+import { Adversaires } from "./pages/Adversaires";
+import { ArbitreMagie } from "./pages/ArbitreMagie";
 import { motion } from "motion/react";
 import { dispositionEnregistree, ESPACES, espaceDe, EVENEMENT_DISPOSITION, type Disposition } from "./navigation";
 
 export type Page =
-  | "accueil" | "tableau" | "statistiques" | "aventure" | "recettes" | "historique" | "notes"
+  | "accueil" | "adversaires" | "magie" | "tableau" | "statistiques" | "aventure" | "recettes" | "historique" | "notes"
   | "localites" | "batiments" | "organisations" | "gestionnaires" | "biens" | "organigramme" | "personnages" | "inventaire"
   | "referentiel" | "points" | "parametres" | "campagnes" | "modeles";
 
 const NAVIGATION: { titre: string; pages: [Page, string][] }[] = [
-  { titre: "Table de jeu", pages: [["accueil", "Ce soir"], ["aventure", "Aventure et combat"]] },
+  { titre: "Table de jeu", pages: [["accueil", "Ce soir"], ["aventure", "Aventure et combat"], ["adversaires", "Adversaires"], ["magie", "Arbitre de magie"]] },
   { titre: "Campagne", pages: [["tableau", "Tableau de bord"], ["statistiques", "Statistiques"], ["recettes", "Recettes"], ["notes", "Notes"], ["historique", "Historique"]] },
   {
     titre: "Domaines",
@@ -490,6 +492,8 @@ export function App() {
           >
           <LimiteErreur cle={pageActive}>
           {pageActive === "accueil" && <Accueil outils={outils} allerEspace={allerEspace} />}
+          {pageActive === "adversaires" && <Adversaires outils={outils} />}
+          {pageActive === "magie" && <ArbitreMagie outils={outils} />}
           {pageActive === "tableau" && <Tableau outils={outils} />}
           {pageActive === "statistiques" && <Statistiques outils={outils} />}
           {pageActive === "organigramme" && <Organigramme />}
@@ -509,7 +513,7 @@ export function App() {
           {pageActive === "parametres" && <Parametres outils={outils} />}
           {pageActive === "modeles" && <Modeles outils={outils} />}
           {pageActive === "recettes" && <Recettes outils={outils} />}
-          {!["accueil", "tableau", "statistiques", "aventure", "campagnes", "localites", "organigramme", "personnages", "inventaire", "notes", "batiments", "recettes", "organisations", "gestionnaires", "biens", "historique", "points", "parametres", "referentiel", "modeles"].includes(pageActive) && <EnAttente nom={NOMS_PAGES[pageActive]} />}
+          {!["accueil", "adversaires", "magie", "tableau", "statistiques", "aventure", "campagnes", "localites", "organigramme", "personnages", "inventaire", "notes", "batiments", "recettes", "organisations", "gestionnaires", "biens", "historique", "points", "parametres", "referentiel", "modeles"].includes(pageActive) && <EnAttente nom={NOMS_PAGES[pageActive]} />}
           </LimiteErreur>
           </motion.div>
         </main>

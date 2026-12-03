@@ -197,6 +197,17 @@ export const icones: Record<string, (p: P) => ReactElement> = {
       <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
     </Icone>
   ),
+  adversaires: (p) => (
+    <Icone {...p}>
+      <path d="M12 3c4 0 7 2.6 7 6.5 0 2.4-1.2 4.1-2.8 5.1V18h-8.4v-3.4C6.2 13.6 5 11.9 5 9.5 5 5.6 8 3 12 3z" />
+      <path d="M9.5 10.5h.01M14.5 10.5h.01M10 21v-3M14 21v-3" />
+    </Icone>
+  ),
+  magie: (p) => (
+    <Icone {...p}>
+      <path d="m4 20 10-10M14 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM19 13l.6 1.4L21 15l-1.4.6L19 17l-.6-1.4L17 15l1.4-.6z" />
+    </Icone>
+  ),
   de: (p) => (
     <Icone {...p}>
       <path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z" />

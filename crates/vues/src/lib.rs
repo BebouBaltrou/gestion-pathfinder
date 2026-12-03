@@ -11,6 +11,7 @@ pub mod historique;
 pub mod inventaire;
 pub mod localites;
 pub mod localites_modeles;
+pub mod magie;
 pub mod modeles;
 pub mod notes;
 pub mod organigramme;

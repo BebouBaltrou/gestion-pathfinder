@@ -754,6 +754,14 @@ export type StatutPointDoc = "aConfirmer" | "aValider" | "tranche" | "sur" | "no
 export type PointDoc = { domaine: string; fichier: string; section: string; numero: string; texte: string; statut: StatutPointDoc };
 export type SuiviPoints = { points: PointDoc[]; aConfirmer: number; aValider: number; tranches: number };
 
+/** Arbitre de magie (contresort, dissipation, résistance à la magie), calculé par le cœur. */
+export type DemandeMagie =
+  | { genre: "identifier"; total: number; niveau_sort: number }
+  | { genre: "dissiper"; d20: number; nls: number; effets: [string, number][] }
+  | { genre: "contrer"; d20: number; nls: number; nls_adverse: number; supreme: boolean }
+  | { genre: "resistance"; d20: number; nls: number; rm: number };
+export type ResultatMagie = { reussi: boolean; total: number; dd: number; effetDissipe: string | null; explication: string[]; source: string };
+
 declare const __MOCK__: boolean;
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -868,6 +876,7 @@ export const api = {
   pageHistorique: () => appeler<PageHistorique | null>("page_historique"),
   pagePoints: () => appeler<PagePoints>("page_points"),
   suiviPoints: () => appeler<SuiviPoints>("suivi_points"),
+  arbitreMagie: (demande: DemandeMagie) => appeler<ResultatMagie>("arbitre_magie", { demande }),
   resumePeriode: (du: number, au: number) => appeler<string | null>("resume_periode", { du, au }),
   rechercherRegles: (requete: string) => appeler<ResultatRegle[]>("rechercher_regles", { requete }),
   pageReferentiel: () => appeler<PageReferentiel>("page_referentiel"),
@@ -1088,6 +1097,8 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
   if (inventaire) return inventaire;
   const date = (j: number) => `${["lunedi", "marnedi", "mercantdi", "juredi", "ventdi", "astredi", "solardi"][j % 7]} ${j - 10} Rova 4712 AR`;
   switch (cmd) {
+    case "arbitre_magie":
+      return Promise.resolve<ResultatMagie>({ reussi: true, total: 19, dd: 17, effetDissipe: "Vol", explication: ["(aperçu) Test de dissipation : 19 contre DD 17."], source: "(aperçu)" });
     case "resume_periode":
       return Promise.resolve(`# Résumé de séance
 

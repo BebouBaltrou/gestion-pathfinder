@@ -25,7 +25,11 @@ export const ESPACES: Espace[] = [
     nom: "Table",
     icone: "aventure",
     resume: "L'aventure en cours : horloge, santé, sorts, combat.",
-    pages: [["aventure", "Aventure et combat"]],
+    pages: [
+      ["aventure", "Aventure et combat"],
+      ["adversaires", "Adversaires"],
+      ["magie", "Arbitre de magie"],
+    ],
   },
   {
     id: "heros",

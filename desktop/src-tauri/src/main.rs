@@ -590,6 +590,49 @@ fn rechercher_regles(requete: String) -> Vec<vues::recherche::ResultatRegle> {
     vues::recherche::rechercher_regles(&requete, 30)
 }
 
+/// Demande à l'arbitre de magie (contresort, dissipation, résistance à la magie).
+#[derive(serde::Deserialize)]
+#[serde(tag = "genre", rename_all = "camelCase")]
+enum DemandeMagie {
+    Identifier {
+        total: i32,
+        niveau_sort: u32,
+    },
+    Dissiper {
+        d20: u32,
+        nls: u32,
+        effets: Vec<(String, u32)>,
+    },
+    Contrer {
+        d20: u32,
+        nls: u32,
+        nls_adverse: u32,
+        supreme: bool,
+    },
+    Resistance {
+        d20: u32,
+        nls: u32,
+        rm: u32,
+    },
+}
+
+/// Arbitre de magie : comparaisons du Manuel des joueurs, avec explication et source.
+#[tauri::command]
+fn arbitre_magie(demande: DemandeMagie) -> vues::magie::ResultatMagie {
+    use vues::magie::*;
+    match demande {
+        DemandeMagie::Identifier { total, niveau_sort } => identifier_sort(total, niveau_sort),
+        DemandeMagie::Dissiper { d20, nls, effets } => dissipation_ciblee(d20, nls, &effets),
+        DemandeMagie::Contrer {
+            d20,
+            nls,
+            nls_adverse,
+            supreme,
+        } => contresort_par_dissipation(d20, nls, nls_adverse, supreme),
+        DemandeMagie::Resistance { d20, nls, rm } => test_resistance_magie(d20, nls, rm),
+    }
+}
+
 /// Résumé de séance (Markdown) des opérations entre deux jours de campagne.
 #[tauri::command]
 fn resume_periode(s: S, du: u32, au: u32) -> Option<String> {
@@ -827,6 +870,7 @@ fn main() {
             rechercher_regles,
             suivi_points,
             resume_periode,
+            arbitre_magie,
             page_referentiel,
             page_parametres,
             page_modeles,

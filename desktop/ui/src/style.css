@@ -994,3 +994,35 @@ kbd {
 .tour-gestion footer { display: flex; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--bord); }
 @keyframes tour-entree { from { transform: translateX(24px); opacity: 0; } }
 @media (min-width: 1200px) { .avec-tour .zone-principale { margin-right: 400px; } }
+
+/* ================================================================= V2 : adversaires et arbitre de magie */
+.adversaires-formulaire { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.adversaires-formulaire label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texte-doux); }
+.adversaires-formulaire input { width: 110px; }
+.adversaires-formulaire label:first-child input { width: 200px; }
+.adversaires-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.adversaire { display: flex; flex-direction: column; gap: 8px; }
+.adversaire.hors { opacity: 0.6; }
+.adversaire header, .adversaire footer { display: flex; align-items: center; gap: 8px; }
+.adversaire-nom { flex: 1; font: 700 17px var(--police-marque); background: transparent; border: 0; color: var(--texte-fort); padding: 0; }
+.adversaire-chiffres { display: flex; gap: 16px; font-size: 13px; color: var(--texte-doux); }
+.adversaire-chiffres b { font-size: 20px; color: var(--texte-fort); }
+.adversaire-jauge { height: 7px; border-radius: 4px; background: var(--carte-2); overflow: hidden; }
+.adversaire-jauge i { display: block; height: 100%; background: var(--vert); }
+.adversaire-jauge i.moyen { background: var(--orange); }
+.adversaire-jauge i.bas { background: var(--rouge); }
+.adversaire-actions { display: flex; gap: 6px; }
+.adversaire-actions input { flex: 1; min-width: 0; }
+.adversaire .action-degats { color: var(--rouge); }
+.adversaire .action-soin { color: var(--vert); }
+.magie-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; align-items: start; }
+.magie-grille label.etiquette-champ { display: flex; flex-direction: column; gap: 4px; }
+.magie-effet { gap: 6px; }
+.magie-effet input:last-child { width: 80px; }
+.magie-case { gap: 8px; align-items: center; }
+.magie-resultat { border-radius: var(--rayon-petit); padding: 12px 14px; border: 1px solid var(--bord); display: flex; flex-direction: column; gap: 4px; }
+.magie-resultat.reussi { border-color: color-mix(in srgb, var(--vert) 60%, transparent); background: color-mix(in srgb, var(--vert) 8%, var(--carte)); }
+.magie-resultat.rate { border-color: color-mix(in srgb, var(--rouge) 60%, transparent); background: color-mix(in srgb, var(--rouge) 8%, var(--carte)); }
+.magie-resultat strong { font-size: 18px; }
+.magie-resultat ul { margin: 4px 0; padding-left: 18px; font-size: 14px; }
+.magie-resultat small { color: var(--texte-doux); }
