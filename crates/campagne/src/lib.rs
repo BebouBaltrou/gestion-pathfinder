@@ -43,6 +43,11 @@ pub struct Campagne {
     pub curseur: usize,
     #[cfg_attr(feature = "serde", serde(skip))]
     etat: Option<Etat>,
+    /// Entrées du journal refusées au dernier recalcul (numéro, motif). Normalement vide ; sinon,
+    /// un événement est devenu invalide (par exemple après une correction du référentiel) et
+    /// l'interface le signale au lieu de l'ignorer en silence.
+    #[cfg_attr(feature = "serde", serde(skip))]
+    anomalies: Vec<(u64, String)>,
 }
 
 impl Campagne {
@@ -54,24 +59,37 @@ impl Campagne {
             journal: Vec::new(),
             curseur: 0,
             etat: Some(Etat::nouveau()),
+            anomalies: Vec::new(),
         }
     }
 
     /// État courant (recalculé à partir du journal si nécessaire).
     pub fn etat(&mut self, r: &Referentiel) -> &Etat {
         if self.etat.is_none() {
-            self.etat = Some(Self::rejouer(&self.journal[..self.curseur], r));
+            let (etat, anomalies) = Self::rejouer(&self.journal[..self.curseur], r);
+            self.anomalies = anomalies;
+            self.etat = Some(etat);
         }
         self.etat.as_ref().expect("état calculé")
     }
 
-    fn rejouer(entrees: &[Entree], r: &Referentiel) -> Etat {
+    /// Entrées refusées lors du dernier recalcul complet du journal (numéro, motif).
+    pub fn anomalies(&mut self, r: &Referentiel) -> &[(u64, String)] {
+        self.etat(r);
+        &self.anomalies
+    }
+
+    fn rejouer(entrees: &[Entree], r: &Referentiel) -> (Etat, Vec<(u64, String)>) {
         let mut e = Etat::nouveau();
+        let mut anomalies = Vec::new();
         for x in entrees {
-            // Un journal enregistré n'est composé que d'événements déjà validés.
-            let _ = e.appliquer(&x.evenement, r);
+            // Un journal enregistré n'est composé que d'événements déjà validés : un refus
+            // signale un journal devenu incohérent ; l'événement est ignoré et noté.
+            if let Err(erreur) = e.appliquer(&x.evenement, r) {
+                anomalies.push((x.numero, erreur.to_string()));
+            }
         }
-        e
+        (e, anomalies)
     }
 
     /// Valide puis enregistre un événement. Les entrées annulées non rétablies sont abandonnées.
@@ -824,6 +842,33 @@ mod tests {
             Montant::pa(1185)
         );
         assert_eq!(c.journal.len(), 5); // l'opération refusée n'est pas journalisée
+    }
+
+    #[test]
+    fn rejeu_signale_un_evenement_devenu_invalide() {
+        let (mut c, r, pj, a, _) = base();
+        assert!(c.anomalies(&r).is_empty());
+        // Un journal incohérent (fichier modifié à la main, référentiel corrigé…) : un retrait
+        // impossible a été enregistré. Il est ignoré au recalcul et signalé, pas avalé en silence.
+        let numero = c.journal.last().map(|e| e.numero + 1).unwrap_or(1);
+        c.journal.push(Entree {
+            numero,
+            jour: 0,
+            evenement: Evenement::RetraitPo {
+                localite: a,
+                pj,
+                montant: Montant::po(1_000_000),
+            },
+        });
+        c.curseur = c.journal.len();
+        c.etat = None;
+        let anomalies = c.anomalies(&r).to_vec();
+        assert_eq!(anomalies.len(), 1);
+        assert_eq!(anomalies[0].0, numero);
+        assert!(!anomalies[0].1.is_empty());
+        // Annuler l'entrée fautive fait disparaître l'anomalie.
+        c.annuler();
+        assert!(c.anomalies(&r).is_empty());
     }
 
     #[test]

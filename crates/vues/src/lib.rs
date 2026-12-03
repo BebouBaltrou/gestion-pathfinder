@@ -103,10 +103,17 @@ pub struct Entete {
     pub derniere_action: Option<String>,
     /// Pastilles de la navigation : (page, texte).
     pub pastilles: Vec<(String, String)>,
+    /// Événements du journal ignorés au chargement (« n° 12 : motif »), normalement aucun.
+    pub anomalies: Vec<String>,
 }
 
 pub fn entete(c: &mut campagne::Campagne, r: &regles::Referentiel) -> Entete {
     let etat = c.etat(r).clone();
+    let anomalies = c
+        .anomalies(r)
+        .iter()
+        .map(|(n, motif)| format!("n° {n} : {motif}"))
+        .collect();
     let derniere = c.historique().next().map(|e| e.evenement.clone());
     let derniere_action = derniere.map(|e| c.decrire(&e, r));
     let mut pastilles = Vec::new();
@@ -128,6 +135,7 @@ pub fn entete(c: &mut campagne::Campagne, r: &regles::Referentiel) -> Entete {
         peut_retablir: c.peut_retablir(),
         derniere_action,
         pastilles,
+        anomalies,
     }
 }
 

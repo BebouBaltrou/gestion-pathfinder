@@ -678,3 +678,13 @@ kbd {
 .palette-des-historique b { color: var(--texte); }
 .puce.etat.cliquable { cursor: pointer; font: inherit; }
 .puce.etat.cliquable:hover { filter: brightness(1.15); text-decoration: underline; }
+
+/* ----------------------------------------------------------------- rapport de rechargement (v2) */
+.bandeau-anomalies {
+  padding: 8px 18px; font-size: 14px; color: var(--texte);
+  background: color-mix(in srgb, var(--orange) 14%, var(--fond-barre)); border-bottom: 1px solid color-mix(in srgb, var(--orange) 45%, transparent);
+}
+.bandeau-anomalies summary { cursor: pointer; }
+.bandeau-anomalies strong { color: var(--orange); }
+.bandeau-anomalies p { margin: 6px 0; }
+.bandeau-anomalies ul { margin: 4px 0 2px; padding-left: 22px; font-family: var(--police); }

@@ -50,6 +50,8 @@ export type Entete = {
   peutRetablir: boolean;
   derniereAction: string | null;
   pastilles: [string, string][];
+  /** Événements du journal ignorés au chargement (« n° 12 : motif ») ; normalement aucun. */
+  anomalies: string[];
 };
 
 export type FichierCampagne = { nom: string; chemin: string; ouverte: boolean };
@@ -1091,6 +1093,7 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
           peutRetablir: false,
           derniereAction: "Jour suivant",
           pastilles: [["recettes", `${jourSimule - 15} j`]],
+          anomalies: [],
         },
         campagnes: [
           { nom: "L'Éveil des Seigneurs des Runes", chemin: "/a.json", ouverte: true },

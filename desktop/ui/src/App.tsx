@@ -343,6 +343,24 @@ export function App() {
           </div>
         )}
 
+        {entete && entete.anomalies.length > 0 && (
+          <details className="bandeau-anomalies" role="alert">
+            <summary>
+              <strong>Attention :</strong> {entete.anomalies.length} événement(s) de l'historique n'ont pas pu être rejoués à
+              l'ouverture et sont ignorés. Cliquer pour le détail.
+            </summary>
+            <p className="doux">
+              Cela arrive si le fichier de campagne a été modifié à la main ou si une donnée du livre a été corrigée depuis.
+              Le reste de la campagne est intact ; « Annuler » permet de revenir avant l'événement concerné.
+            </p>
+            <ul>
+              {entete.anomalies.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+
         {entete && groupeVisible && pageActive !== "aventure" && (
           <BandeauGroupe outils={outils} onMasquer={() => setGroupeVisible(false)} />
         )}
