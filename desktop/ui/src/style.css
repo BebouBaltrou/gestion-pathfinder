@@ -664,3 +664,17 @@ kbd {
 }
 .groupe-etat:hover { background: color-mix(in srgb, var(--rouge) 22%, transparent); }
 .groupe-masquer { height: 28px; font-size: 13px; }
+
+/* ----------------------------------------------------------------- dés de la palette (v2) */
+.palette-des { padding: 10px 18px; border-bottom: 1px solid var(--bord); background: color-mix(in srgb, var(--or) 6%, var(--carte)); }
+.palette-des-dernier { display: flex; align-items: center; gap: 16px; }
+.palette-des-dernier strong {
+  min-width: 64px; text-align: center; font: 800 34px/1 var(--police); color: var(--or);
+  animation: palette-entree 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.palette-des-dernier span { color: var(--texte-doux); font-size: 14px; }
+.palette-des-dernier b { color: var(--texte); margin-right: 6px; }
+.palette-des-historique { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 13px; color: var(--texte-doux); }
+.palette-des-historique b { color: var(--texte); }
+.puce.etat.cliquable { cursor: pointer; font: inherit; }
+.puce.etat.cliquable:hover { filter: brightness(1.15); text-decoration: underline; }

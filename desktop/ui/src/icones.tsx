@@ -191,6 +191,12 @@ export const icones: Record<string, (p: P) => ReactElement> = {
       <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
     </Icone>
   ),
+  de: (p) => (
+    <Icone {...p}>
+      <path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z" />
+      <path d="M3.5 7.5 12 12.5l8.5-5M12 12.5v9" />
+    </Icone>
+  ),
   eclair: (p) => (
     <Icone {...p}>
       <path d="M13 2 4 14h7l-1 8 9-12h-7z" />

@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useAnimate } from "motion/react";
 import { ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { AlerteVue, EffetVue, EtatVue, PjAventure, SanteCode } from "../aventure-types";
 import "../jeu.css";
+import { EVENEMENT_REGLE } from "../lien-interne";
 
 // ------------------------------------------------------------------ santé
 
@@ -122,9 +123,15 @@ export function EtatsPuces({ etats }: { etats: EtatVue[] }) {
   return (
     <div className="puces etats">
       {etats.map((e) => (
-        <span key={e.id} className="puce etat" title={`État : ${e.nom}`}>
+        <button
+          key={e.id}
+          type="button"
+          className="puce etat cliquable"
+          title={`État : ${e.nom} — cliquer pour lire la règle (Manuel des joueurs)`}
+          onClick={() => window.dispatchEvent(new CustomEvent(EVENEMENT_REGLE, { detail: { genre: "etat", cible: e.id } }))}
+        >
           <span aria-hidden="true">⚑</span> {e.nom}
-        </span>
+        </button>
       ))}
     </div>
   );

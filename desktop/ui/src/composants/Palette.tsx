@@ -9,6 +9,10 @@ import { icones } from "../icones";
 import { ouvrirLien } from "../lien-interne";
 import type { LignePersonnage } from "../fiche-types";
 import type { NoteVue } from "../notes-types";
+import { estExpressionDes, lancer, type Jet } from "../des";
+
+// Jets de dés de la session (gardés quand la palette se ferme, perdus à la fermeture de l'application).
+let historiqueJets: Jet[] = [];
 
 /** Une action rapide proposée par la palette (avancer le temps, annuler…). */
 export type ActionPalette = {
@@ -88,6 +92,13 @@ export function Palette({
   const [regles, setRegles] = useState<ResultatRegle[]>([]);
   const [cherche, setCherche] = useState(false);
   const [copie, setCopie] = useState<string | null>(null);
+  const [jets, setJets] = useState<Jet[]>(historiqueJets);
+  const lancerDes = (expression: string) => {
+    const j = lancer(expression);
+    if (!j) return;
+    historiqueJets = [j, ...historiqueJets].slice(0, 8);
+    setJets(historiqueJets);
+  };
   const champ = useRef<HTMLInputElement>(null);
   const liste = useRef<HTMLDivElement>(null);
   const q = replier(requete.trim());
@@ -190,11 +201,23 @@ export function Palette({
       icone: icones.livre,
       regle: r,
     }));
+    const lesDes: Entree[] = estExpressionDes(requete)
+      ? [
+          {
+            id: "des:" + requete,
+            groupe: "Dés",
+            titre: `Lancer ${requete.trim()}`,
+            sous: "Tirage au hasard (Entrée pour relancer)",
+            icone: icones.de,
+            executer: () => lancerDes(requete),
+          },
+        ]
+      : [];
     // Sans requête : les actions et les pages ; avec une requête, les règles passent devant les pages.
     return q
-      ? [...lesActions, ...lesPjs, ...lesRegles, ...lesNotes, ...lesPages]
+      ? [...lesDes, ...lesActions, ...lesPjs, ...lesRegles, ...lesNotes, ...lesPages]
       : [...lesActions, ...lesPages];
-  }, [actions, pages, pjs, notes, regles, q, outils, onFermer]);
+  }, [actions, pages, pjs, notes, regles, q, requete, outils, onFermer]);
 
   useEffect(() => setActif(0), [q]);
   useEffect(() => {
@@ -259,7 +282,7 @@ export function Palette({
               setRequete(e.target.value);
               setCopie(null);
             }}
-            placeholder="Chercher une page, un personnage, une note, un sort, un don, un état…"
+            placeholder="Chercher une page, un PJ, une note, un sort, un don, un état… ou lancer « 1d20+5 »"
             aria-label="Recherche"
             aria-controls="palette-liste"
             aria-activedescendant={choisie ? `palette-${actif}` : undefined}
@@ -270,6 +293,25 @@ export function Palette({
           {cherche && <span className="palette-attente" aria-hidden="true" />}
           <kbd>Échap</kbd>
         </div>
+        {jets.length > 0 && (estExpressionDes(requete) || !q) && (
+          <div className="palette-des" aria-live="polite">
+            <div className="palette-des-dernier">
+              <strong>{jets[0].total}</strong>
+              <span>
+                <b>{jets[0].expression}</b> {jets[0].detail}
+              </span>
+            </div>
+            {jets.length > 1 && (
+              <div className="palette-des-historique">
+                {jets.slice(1).map((j, i) => (
+                  <span key={i} title={`${j.heure} · ${j.detail}`}>
+                    {j.expression} → <b>{j.total}</b>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div className="palette-corps">
           <div className="palette-liste" id="palette-liste" role="listbox" ref={liste} aria-label="Résultats">
             {entrees.length === 0 && (
