@@ -1026,3 +1026,4 @@ kbd {
 .magie-resultat strong { font-size: 18px; }
 .magie-resultat ul { margin: 4px 0; padding-left: 18px; font-size: 14px; }
 .magie-resultat small { color: var(--texte-doux); }
+.fin-rencontre { align-self: flex-start; }

@@ -171,7 +171,7 @@ export function Adversaires({ outils }: { outils: Outils }) {
 
       {liste.length > 0 && (
         <button
-          className="bouton danger"
+          className="bouton danger fin-rencontre"
           onClick={async () => {
             if (await confirmer("Effacer tous les adversaires (fin de la rencontre) ?", { titre: "Fin de la rencontre", ok: "Tout effacer", danger: true }))
               enregistrer([]);

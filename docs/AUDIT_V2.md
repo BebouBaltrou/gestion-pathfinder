@@ -308,12 +308,18 @@ Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de ve
 - **Migrations de sauvegarde versionnées** : chaîne explicite 1 → 2 → 3, et un fichier d'une version
   plus récente est refusé avec un message clair au lieu d'une erreur technique (tests).
 
-### Laissé de côté faute de règle sourcée (à décider)
+### Magie et adversaires
 
-- **Contresort, dissipation, résistance à la magie** : demandent les règles du Manuel (chapitre
-  Magie) ; à relever et faire valider avant tout code.
-- **Ennemis modélisés** : demandent les fiches de monstres (Bestiaire, hors périmètre) ; une version
-  « saisie libre » (nom, PV, CA tapés à la main) est possible sans règle si Antoine la veut.
+- **Arbitre de magie** (espace Table) : identification d'un sort à contrer (Art de la magie DD 15 +
+  niveau), contresort par dissipation (+4 pour dissipation suprême), dissipation ciblée (effets du plus
+  haut au plus bas niveau de lanceur), test de résistance à la magie. Règles relevées dans le Manuel
+  des joueurs (p. 12, 207-208, 217, 287-288), calculées par le cœur (`vues::magie`, exemple du livre
+  en test), chaque résultat cite sa page. Lectures ajoutées aux règles en suspens (M1 à M4) ; la formule
+  du test contre la RM est un **point à confirmer**.
+- **Adversaires en saisie libre** (espace Table) : nom, PV, CA, RM, initiative, états, notes ;
+  dégâts et soins en nombre ou en dés (« 2d6+3 ») ; plusieurs adversaires d'un coup (« Gobelin 1, 2,
+  3 ») ; RM reprise dans l'arbitre de magie. Aucune règle de monstre ; gardé sur cet ordinateur, par
+  campagne, hors historique (choix de la version test, à faire entrer dans le journal si on le garde).
 
 ### Choix faits sans validation (tous modifiables)
 
