@@ -48,6 +48,73 @@ pub struct Campagne {
     /// l'interface le signale au lieu de l'ignorer en silence.
     #[cfg_attr(feature = "serde", serde(skip))]
     anomalies: Vec<(u64, String)>,
+    /// Instantanés de l'état pris pendant le rejeu, pour accélérer annuler/rétablir sur un long
+    /// journal. Simple cache : jamais enregistré, ignoré dans les comparaisons.
+    #[cfg_attr(feature = "serde", serde(skip))]
+    instantanes: Instantanes,
+}
+
+/// Nombre d'entrées du journal entre deux instantanés de l'état.
+const INTERVALLE_INSTANTANES: usize = 50;
+
+/// État obtenu après application des `position` premières entrées du journal.
+#[derive(Debug, Clone)]
+struct Instantane {
+    /// Nombre d'entrées appliquées (`journal[..position]`).
+    position: usize,
+    /// Numéro de la dernière entrée appliquée : garde-fou si le journal a été modifié.
+    dernier_numero: u64,
+    etat: Etat,
+    /// Entrées refusées parmi `journal[..position]` (numéro, motif).
+    anomalies: Vec<(u64, String)>,
+}
+
+/// Cache d'instantanés, triés par position croissante.
+///
+/// C'est un cache dérivé du journal : deux campagnes au même journal sont égales quels que
+/// soient leurs instantanés, d'où une égalité toujours vraie.
+#[derive(Debug, Clone, Default)]
+struct Instantanes(Vec<Instantane>);
+
+impl PartialEq for Instantanes {
+    fn eq(&self, _autre: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for Instantanes {}
+
+impl Instantanes {
+    /// Ajoute un instantané à sa place (remplace celui de même position).
+    fn enregistrer(&mut self, instantane: Instantane) {
+        match self
+            .0
+            .binary_search_by_key(&instantane.position, |i| i.position)
+        {
+            Ok(k) => self.0[k] = instantane,
+            Err(k) => self.0.insert(k, instantane),
+        }
+    }
+
+    /// Retire les instantanés qui ne correspondent plus au journal.
+    fn retirer_perimes(&mut self, journal: &[Entree]) {
+        self.0.retain(|i| {
+            i.position
+                .checked_sub(1)
+                .and_then(|k| journal.get(k))
+                .is_some_and(|e| e.numero == i.dernier_numero)
+        });
+    }
+
+    /// Retire les instantanés au-delà de `position` (entrées abandonnées).
+    fn tronquer(&mut self, position: usize) {
+        self.0.retain(|i| i.position <= position);
+    }
+
+    /// Instantané le plus avancé utilisable pour atteindre `cible`.
+    fn meilleur(&self, cible: usize) -> Option<&Instantane> {
+        self.0.iter().rev().find(|i| i.position <= cible)
+    }
 }
 
 impl Campagne {
@@ -60,13 +127,14 @@ impl Campagne {
             curseur: 0,
             etat: Some(Etat::nouveau()),
             anomalies: Vec::new(),
+            instantanes: Instantanes::default(),
         }
     }
 
     /// État courant (recalculé à partir du journal si nécessaire).
     pub fn etat(&mut self, r: &Referentiel) -> &Etat {
         if self.etat.is_none() {
-            let (etat, anomalies) = Self::rejouer(&self.journal[..self.curseur], r);
+            let (etat, anomalies) = self.rejouer(r);
             self.anomalies = anomalies;
             self.etat = Some(etat);
         }
@@ -79,14 +147,29 @@ impl Campagne {
         &self.anomalies
     }
 
-    fn rejouer(entrees: &[Entree], r: &Referentiel) -> (Etat, Vec<(u64, String)>) {
-        let mut e = Etat::nouveau();
-        let mut anomalies = Vec::new();
-        for x in entrees {
+    /// Recalcule l'état de `journal[..curseur]` : part du dernier instantané utilisable (ou de
+    /// zéro) et en prend de nouveaux en chemin. Le résultat est identique à un rejeu complet.
+    fn rejouer(&mut self, r: &Referentiel) -> (Etat, Vec<(u64, String)>) {
+        let cible = self.curseur;
+        self.instantanes.retirer_perimes(&self.journal);
+        let (mut position, mut e, mut anomalies) = match self.instantanes.meilleur(cible) {
+            Some(i) => (i.position, i.etat.clone(), i.anomalies.clone()),
+            None => (0, Etat::nouveau(), Vec::new()),
+        };
+        for x in &self.journal[position..cible] {
             // Un journal enregistré n'est composé que d'événements déjà validés : un refus
             // signale un journal devenu incohérent ; l'événement est ignoré et noté.
             if let Err(erreur) = e.appliquer(&x.evenement, r) {
                 anomalies.push((x.numero, erreur.to_string()));
+            }
+            position += 1;
+            if position.is_multiple_of(INTERVALLE_INSTANTANES) {
+                self.instantanes.enregistrer(Instantane {
+                    position,
+                    dernier_numero: x.numero,
+                    etat: e.clone(),
+                    anomalies: anomalies.clone(),
+                });
             }
         }
         (e, anomalies)
@@ -98,6 +181,8 @@ impl Campagne {
         let jour = etat.jour;
         let consequences = etat.appliquer(&ev, r)?;
         self.journal.truncate(self.curseur);
+        // Les instantanés pris au-delà du point de coupure décrivent des entrées abandonnées.
+        self.instantanes.tronquer(self.curseur);
         let numero = self.journal.last().map(|e| e.numero + 1).unwrap_or(1);
         self.journal.push(Entree {
             numero,
@@ -105,6 +190,16 @@ impl Campagne {
             evenement: ev,
         });
         self.curseur = self.journal.len();
+        // Instantané au passage d'un palier : un événement validé n'ajoute aucune anomalie, celles
+        // du dernier recalcul valent donc pour tout `journal[..curseur]`.
+        if self.curseur.is_multiple_of(INTERVALLE_INSTANTANES) {
+            self.instantanes.enregistrer(Instantane {
+                position: self.curseur,
+                dernier_numero: numero,
+                etat: etat.clone(),
+                anomalies: self.anomalies.clone(),
+            });
+        }
         self.etat = Some(etat);
         Ok(consequences)
     }
@@ -1085,6 +1180,116 @@ mod tests {
         // la nouvelle branche abandonne les entrées annulées : PJ, Pointesable, note
         assert!(!c.peut_retablir());
         assert_eq!(c.historique().count(), 3);
+    }
+
+    /// Compare l'état et les anomalies de `c` (recalculés avec les instantanés) à un rejeu complet
+    /// du journal depuis zéro, sans aucun instantané.
+    fn verifier_contre_rejeu_complet(c: &mut Campagne, r: &Referentiel) {
+        let mut reference = c.clone();
+        reference.instantanes = Instantanes::default();
+        reference.etat = None;
+        let attendu = reference.etat(r).clone();
+        assert_eq!(c.etat(r), &attendu);
+        assert_eq!(c.anomalies(r), reference.anomalies.as_slice());
+    }
+
+    /// Ajoute `nombre` événements variés (jours qui passent, injections de 1 pa).
+    fn remplir(c: &mut Campagne, r: &Referentiel, pj: IdPersonnage, a: IdLocalite, nombre: u32) {
+        for i in 0..nombre {
+            let ev = if i.is_multiple_of(3) {
+                Evenement::JoursAvances { nombre: 1 }
+            } else {
+                Evenement::InjectionPo {
+                    pj,
+                    localite: a,
+                    montant: Montant::pa(1),
+                }
+            };
+            c.executer(ev, r).unwrap();
+        }
+    }
+
+    #[test]
+    fn instantanes_annuler_retablir_identiques_au_rejeu_complet() {
+        let (mut c, r, pj, a, _) = base();
+        // Une entrée devenue invalide au début du journal : son anomalie doit survivre aux
+        // instantanés.
+        let numero = c.journal.last().map(|e| e.numero + 1).unwrap_or(1);
+        c.journal.push(Entree {
+            numero,
+            jour: 0,
+            evenement: Evenement::RetraitPo {
+                localite: a,
+                pj,
+                montant: Montant::po(1_000_000),
+            },
+        });
+        c.curseur = c.journal.len();
+        c.etat = None;
+        remplir(&mut c, &r, pj, a, 120);
+        assert_eq!(c.journal.len(), 124);
+        let final_attendu = c.etat(&r).clone();
+        assert_eq!(c.anomalies(&r).len(), 1);
+        assert!(c.instantanes.0.len() >= 2);
+
+        // Annuler jusqu'avant le premier palier, en vérifiant chaque étape.
+        for _ in 0..80 {
+            c.annuler();
+            verifier_contre_rejeu_complet(&mut c, &r);
+        }
+        assert_eq!(c.curseur, 44);
+        // Rétablir tout : on retrouve exactement l'état obtenu en exécutant.
+        while c.peut_retablir() {
+            c.retablir();
+            verifier_contre_rejeu_complet(&mut c, &r);
+        }
+        assert_eq!(c.etat(&r), &final_attendu);
+        assert_eq!(c.anomalies(&r).len(), 1);
+    }
+
+    #[test]
+    fn instantanes_invalides_apres_une_nouvelle_branche() {
+        let (mut c, r, pj, a, _) = base();
+        remplir(&mut c, &r, pj, a, 130);
+        // Revenir avant le palier 100, puis exécuter : les entrées annulées sont abandonnées.
+        for _ in 0..70 {
+            c.annuler();
+        }
+        verifier_contre_rejeu_complet(&mut c, &r);
+        c.executer(
+            Evenement::Note {
+                texte: "nouvelle branche".into(),
+            },
+            &r,
+        )
+        .unwrap();
+        assert!(c.instantanes.0.iter().all(|i| i.position <= c.curseur));
+        verifier_contre_rejeu_complet(&mut c, &r);
+        // Repasser les paliers sur la nouvelle branche, puis annuler et rétablir.
+        remplir(&mut c, &r, pj, a, 80);
+        for _ in 0..60 {
+            c.annuler();
+            verifier_contre_rejeu_complet(&mut c, &r);
+        }
+        for _ in 0..30 {
+            c.retablir();
+            verifier_contre_rejeu_complet(&mut c, &r);
+        }
+        // Couper sous le premier palier : plus aucun instantané au-delà.
+        while c.curseur > 10 {
+            c.annuler();
+        }
+        c.executer(
+            Evenement::Note {
+                texte: "autre branche".into(),
+            },
+            &r,
+        )
+        .unwrap();
+        assert!(c.instantanes.0.is_empty());
+        remplir(&mut c, &r, pj, a, 60);
+        c.annuler();
+        verifier_contre_rejeu_complet(&mut c, &r);
     }
 
     #[test]
