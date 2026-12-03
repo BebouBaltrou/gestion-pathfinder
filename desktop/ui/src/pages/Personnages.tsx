@@ -8,6 +8,8 @@ import { ImportPdf } from "./fiche/ImportPdf";
 import { LimiteErreur } from "../composants/LimiteErreur";
 import { SuiviPersonnage } from "./SuiviPersonnage";
 import { prendreDemande } from "../lien-interne";
+import { imagePortrait } from "../composants/Portrait";
+import { Dialogue } from "../composants/jeu";
 
 /** Liste des personnages joueurs et, pour celui choisi, sa fiche. */
 export function Personnages({ outils }: { outils: Outils }) {
@@ -16,6 +18,7 @@ export function Personnages({ outils }: { outils: Outils }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [creation, setCreation] = useState(false);
   const [importPdf, setImportPdf] = useState(false);
+  const [nouveau, setNouveau] = useState(false);
   const [niveauVise, setNiveauVise] = useState(1);
   const [nom, setNom] = useState("");
   const [po, setPo] = useState("0");
@@ -51,101 +54,147 @@ export function Personnages({ outils }: { outils: Outils }) {
     }
   };
 
+  const image = pj ? imagePortrait(pj.id) : null;
+
   return (
-    <div className="page">
-      <div className="titre-page">
-        <h1>Personnages</h1>
-        <p>Les PJ de la campagne, leur compte et leur fiche. Tout se recalcule à partir des règles du Core.</p>
-      </div>
-
-      <div className="deux-colonnes">
-        <div className="colonne-etroite">
-          <section className="section">
-            <h2>Joueurs</h2>
-            <div className="liste-campagnes">
-              {liste.length === 0 && <p className="doux">Aucun personnage pour l'instant.</p>}
-              {liste.map((p) => (
-                <button
-                  key={p.id}
-                  className={"ligne-campagne carte-pj" + (p.id === choisi ? " choisi" : "")}
-                  onClick={() => {
-                    setChoisi(p.id);
-                    setCreation(false);
-                  }}
-                >
-                  <span className="nom">
-                    {p.nom}
-                    <small className="doux">
-                      {p.fiche ? `${p.fiche.race} · ${p.fiche.classes}` : "pas encore de fiche"}
-                    </small>
-                  </span>
-                  {p.acolyteDe && <span className="puce">acolyte de {p.acolyteDe}</span>}
-                  {p.fiche && p.fiche.niveauxEnAttente > 0 && <span className="puce or">niveau à monter</span>}
-                </button>
-              ))}
-            </div>
-          </section>
-          <section className="carte section">
-            <h2>Nouveau personnage</h2>
-            <form
-              className="formulaire"
-              onSubmit={(e) => {
-                e.preventDefault();
-                ajouter();
-              }}
-            >
-              <div>
-                <label className="etiquette-champ" htmlFor="nom-pj">Nom</label>
-                <input id="nom-pj" className="champ large" value={nom} onChange={(e) => setNom(e.target.value)} />
-              </div>
-              <div>
-                <label className="etiquette-champ" htmlFor="po-pj">Or de départ (po)</label>
-                <input
-                  id="po-pj"
-                  className="champ large"
-                  inputMode="numeric"
-                  value={po}
-                  onChange={(e) => setPo(e.target.value)}
-                />
-              </div>
-              <button className="bouton principal" type="submit" disabled={!nom.trim()}>Ajouter</button>
-            </form>
-            <p className="doux">ou</p>
-            <button className="bouton" onClick={() => setImportPdf(true)}>Importer une fiche PDF… (en développement)</button>
-          </section>
-        </div>
-
-        <div className="colonne-large">
-          {importPdf && <ImportPdf outils={outils} onFini={() => setImportPdf(false)} />}
-          {!pj && <div className="carte vide"><p>Ajoutez un personnage pour commencer.</p></div>}
-          {pj && !fiche && !creation && (
-            <div className="carte vide">
-              <h2>{pj.nom}</h2>
-              <p>
-                Compte : {formaterPo(pj.compte.pc)}
-                {pj.lieu ? ` · à ${pj.lieu}` : ""}. Ce personnage n'a pas encore de fiche.
-              </p>
-              <button className="bouton principal" onClick={() => setCreation(true)}>Créer la fiche</button>
-            </div>
-          )}
-          {pj && !fiche && creation && (
-            <Creation
-              outils={outils}
-              pj={pj}
-              onFini={(n) => {
-                setNiveauVise(n);
+    <div className="page heros">
+      <div className="heros-bandeau" role="tablist" aria-label="Personnages">
+        {liste.map((p) => {
+          const img = imagePortrait(p.id);
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="tab"
+              aria-selected={p.id === choisi}
+              className={"heros-onglet" + (p.id === choisi ? " actif" : "")}
+              onClick={() => {
+                setChoisi(p.id);
                 setCreation(false);
               }}
-            />
-          )}
-          {pj && fiche && (
-            <LimiteErreur cle={pj.id}>
-              <FicheComplete outils={outils} pj={pj} fiche={fiche} niveauVise={niveauVise} />
-            </LimiteErreur>
-          )}
-          {pj && <SuiviPersonnage outils={outils} pj={pj} />}
-        </div>
+            >
+              <span className="heros-medaillon" aria-hidden="true">
+                {img ? <img src={img} alt="" /> : p.nom.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="heros-onglet-texte">
+                <strong>{p.nom}</strong>
+                <small>{p.fiche ? `${p.fiche.classes}` : "fiche à créer"}</small>
+              </span>
+              {p.fiche && p.fiche.niveauxEnAttente > 0 && <span className="heros-point" title="Niveau à monter" />}
+            </button>
+          );
+        })}
+        <button type="button" className="heros-onglet nouveau" onClick={() => setNouveau(true)}>
+          <span className="heros-medaillon" aria-hidden="true">+</span>
+          <span className="heros-onglet-texte">
+            <strong>Nouveau héros</strong>
+            <small>créer ou importer</small>
+          </span>
+        </button>
       </div>
+
+      {nouveau && (
+        <Dialogue titre="Nouveau héros" onFermer={() => setNouveau(false)}>
+          <form
+            className="formulaire"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await ajouter();
+              setNouveau(false);
+            }}
+          >
+            <div>
+              <label className="etiquette-champ" htmlFor="nom-pj">Nom</label>
+              <input id="nom-pj" className="champ large" value={nom} onChange={(e) => setNom(e.target.value)} />
+            </div>
+            <div>
+              <label className="etiquette-champ" htmlFor="po-pj">Or de départ (po)</label>
+              <input id="po-pj" className="champ large" inputMode="numeric" value={po} onChange={(e) => setPo(e.target.value)} />
+            </div>
+            <button className="bouton principal" type="submit" disabled={!nom.trim()}>
+              Ajouter
+            </button>
+          </form>
+          <p className="doux">
+            ou{" "}
+            <button
+              className="bouton discret"
+              onClick={() => {
+                setNouveau(false);
+                setImportPdf(true);
+              }}
+            >
+              importer une fiche PDF (en développement)
+            </button>
+          </p>
+        </Dialogue>
+      )}
+
+      {importPdf && <ImportPdf outils={outils} onFini={() => setImportPdf(false)} />}
+
+      {!pj && (
+        <div className="heros-vide">
+          <h1>Aucun héros pour l'instant</h1>
+          <p>Créez le premier personnage : sa fiche se calculera ensuite à partir des règles du Manuel des joueurs.</p>
+          <button className="bouton principal grand" onClick={() => setNouveau(true)}>
+            Créer un héros
+          </button>
+        </div>
+      )}
+
+      {pj && (
+        <header className="heros-tete">
+          <span className="heros-portrait" aria-hidden="true">
+            {image ? <img src={image} alt="" /> : pj.nom.slice(0, 1).toUpperCase()}
+          </span>
+          <div className="heros-identite">
+            <h1>{pj.nom}</h1>
+            <p>{pj.fiche ? `${pj.fiche.race} · ${pj.fiche.classes}` : "Pas encore de fiche"}</p>
+            <div className="heros-puces">
+              <span className="puce">{pj.lieu ? `à ${pj.lieu}` : "sans localité"}</span>
+              <span className="puce or">{formaterPo(pj.compte.pc)}</span>
+              {pj.prestige !== null && <span className="puce">Prestige {pj.prestige}</span>}
+              {pj.acolyteDe && <span className="puce">acolyte de {pj.acolyteDe}</span>}
+              {pj.fiche && pj.fiche.niveauxEnAttente > 0 && <span className="puce or">niveau à monter</span>}
+            </div>
+          </div>
+          {pj.fiche && (
+            <div className="heros-chiffres">
+              <span><b>{pj.fiche.niveau}</b>niveau</span>
+              <span><b>{pj.fiche.pv}</b>PV</span>
+              <span><b>{pj.fiche.ca}</b>CA</span>
+              <span><b>{pj.fiche.xp}</b>XP</span>
+            </div>
+          )}
+          <div className="heros-liens">
+            <button className="bouton" onClick={() => outils.aller("inventaire")}>Inventaire</button>
+            <button className="bouton" onClick={() => outils.aller("aventure")}>Aventure</button>
+          </div>
+        </header>
+      )}
+
+      {pj && !fiche && !creation && (
+        <div className="carte vide">
+          <p>Ce personnage n'a pas encore de fiche.</p>
+          <button className="bouton principal" onClick={() => setCreation(true)}>Créer la fiche</button>
+        </div>
+      )}
+      {pj && !fiche && creation && (
+        <Creation
+          outils={outils}
+          pj={pj}
+          onFini={(n) => {
+            setNiveauVise(n);
+            setCreation(false);
+          }}
+        />
+      )}
+      {pj && fiche && (
+        <LimiteErreur cle={pj.id}>
+          <FicheComplete outils={outils} pj={pj} fiche={fiche} niveauVise={niveauVise} />
+        </LimiteErreur>
+      )}
+      {pj && <SuiviPersonnage outils={outils} pj={pj} />}
     </div>
   );
 }
