@@ -1,4 +1,4 @@
-# Audit de l'application et plan de la V2 — 03/12/2026
+# Audit de l'application et plan de la V2 — 03-04/12/2026
 
 Bilan établi en lisant le code de la branche `claude/v1.2` (version 1.2.33), pas seulement la
 documentation. La version test qui en découle est sur la branche `claude/v2-test`.
@@ -32,7 +32,7 @@ historique intégral et annulable ; aucune règle codée en dur sans source trou
 1. **Pas de recherche globale.** On ne peut pas retrouver un sort, un don, un état, un PJ ou
    une note depuis n'importe où ; il faut savoir sur quelle page aller. *(corrigé en V2 test)*
 2. **Navigation lourde** : 19 entrées dans la barre latérale, aucun raccourci de page, et
-   l'application rouvre toujours le tableau de bord. *(corrigé en V2 test : Alt+1…5, dernière
+   l'application rouvre toujours le tableau de bord. *(corrigé en V2 test : six espaces, Alt+1…6, dernière
    page retenue)*
 3. **Fenêtres grises du système** pour 8 confirmations (`window.confirm` / `alert`) qui cassent
    le thème. *(corrigé en V2 test)*
@@ -138,57 +138,167 @@ marqué « règle à sourcer ».
 
 ---
 
-## 6. La version test (`claude/v2-test`)
+## 6. Partie 2 — Vers une nouvelle application
 
-Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de version.
+Après lecture de l'audit, Antoine a demandé d'aller plus loin : **repenser l'application** plutôt que
+la corriger, avec un soin particulier pour le visuel, la composition et une navigation qui ne repose
+plus sur la seule barre latérale. Cette partie décrit la cible ; le § 7 dit ce qui est déjà codé.
 
-**Nouveau**
+### 6.1 Le constat
 
-- **Palette Ctrl+K** (aussi le bouton « Rechercher… » en haut) :
-  - pages et actions (jour suivant, +7 j, +30 j, annuler, rétablir, notes, simulation, plein écran) ;
-  - personnages (ouvre la fiche), notes (ouvre la note) ;
-  - **règles du livre** : 34 états, ~620 sorts, ~180 dons du Manuel des joueurs, recherche sans
-    accents (« epee » trouve « épée »), en français ou en anglais ; fiche complète à droite
-    (temps d'incantation, portée, durée, jet de sauvegarde, niveaux par classe…) avec **la page
-    du Manuel** ; bouton « Copier le lien pour les notes ».
-  - Clavier : ↑ ↓ pour choisir, Entrée pour ouvrir, Échap pour fermer.
-- **Liens de notes** `[[sort:Slow|Lenteur]]`, `[[don:Power Attack]]`, `[[etat:bleed]]` : un clic
-  ouvre la fiche de la règle ; `[[pj:2]]` ouvre la fiche du personnage.
-- **Bandeau « Groupe »** sous la barre du haut, pendant une aventure et sur toutes les pages sauf
-  Aventure : nom, jauge de PV, CA, santé et états de chaque PJ. Un clic sur un état ouvre son
-  texte du Manuel ; un clic sur un nom ouvre la page Aventure. Masquable (et réaffichable par Ctrl+K).
-- **États cliquables** partout (cartes d'aventure et de combat, bandeau Groupe) : un clic ouvre le
-  texte de l'état dans le Manuel des joueurs.
-- **Dés dans la palette** : taper « 1d20+5 », « 2d6+3 » ou « 3d8-1+2d4 » puis Entrée ; le détail
-  de chaque dé et les 8 derniers jets restent affichés. La saisie de dés physiques reste inchangée.
-- **Lecture à la table** (Paramètres > Apparence) : aucun texte sous 13 px, petits boutons
-  d'action agrandis ; se combine avec la taille de l'affichage.
-- **Raccourcis** Alt+1 Aventure, Alt+2 Tableau de bord, Alt+3 Personnages, Alt+4 Inventaire,
-  Alt+5 Notes. La dernière page ouverte est retrouvée au lancement suivant.
-- **Confirmations dans le style de l'application** (supprimer une campagne, un PJ, une localité,
-  un modèle, délier un acolyte, terminer l'aventure, abandonner un combat) : bouton rouge pour
-  les actions destructrices, « Annuler » sélectionné par défaut.
-- Messages d'erreur reformulés (« Action impossible : … ») et indicateur « Ouverture de la
-  campagne… » au lancement.
+L'application d'origine est organisée **comme son code** : une page par module (localités,
+bâtiments, organisations…), 19 entrées alignées à gauche. Or un joueur ne pense pas en modules mais
+en **moments** : je prépare la séance, je joue, je gère mes domaines entre deux séances, je retrouve
+ce qui s'est passé, je vérifie une règle. Chaque moment demande aujourd'hui de traverser 3 ou 4 pages.
 
-**Dans le cœur** : nouveau module `vues::recherche` (6 tests) et commande `rechercher_regles`.
-Aucune règle de jeu ajoutée ni modifiée : on cherche dans les textes du livre déjà présents.
+### 6.2 Principes de la nouvelle application
 
-**Choix faits sans validation (modifiables)**
+1. **Organisée par moments, pas par modules** : six espaces au lieu de dix-neuf pages.
+2. **Tout est à deux gestes** : un clic sur un espace, un clic sur un onglet — ou Ctrl+K et trois lettres.
+3. **Rien n'est un cul-de-sac** : un PJ, un état, un sort, une note, une localité sont des liens
+   partout où ils apparaissent ; chaque page renvoie vers les pages voisines.
+4. **Une page d'accueil qui pense pour vous** : ce qui attend une décision remonte tout seul.
+5. **La table d'abord** : grands chiffres, gros boutons, lecture de loin, mode sombre ou papier.
+6. **Les règles restent au cœur** : l'interface n'invente rien ; chaque chiffre officiel garde sa source.
 
-- La palette propose d'abord les actions, puis personnages, règles, notes et pages.
-- Entrée sur une règle copie son lien de note (le texte est déjà affiché à droite).
-- Pages favorites Alt+1…5 fixées (Aventure, Tableau, Personnages, Inventaire, Notes) : à rendre
-  personnalisables si besoin.
-- Source des états : « Manuel des joueurs, appendice 2 » (le fichier ne donne pas la page VF).
-  → **point à confirmer** : numéro de page de l'appendice 2 dans la VF.
+### 6.3 Architecture : six espaces
+
+| Espace | Moment | Contenu | Raccourci |
+|---|---|---|---|
+| **Ce soir** | Avant / pendant la séance | Accueil : le groupe, ce qui attend, les chantiers, le fil récent, les notes épinglées | Alt+1 |
+| **Table** | Pendant la séance | Aventure et combat (horloge, santé, sorts, objets, initiative) | Alt+2 |
+| **Héros** | Pendant et entre | Personnages, inventaire, montures et véhicules, organigramme (acolytes, partisans) | Alt+3 |
+| **Domaines** | Entre deux séances | Vue d'ensemble, localités, bâtiments, organisations, gestionnaires, recettes, modèles | Alt+4 |
+| **Chronique** | Après | Notes, historique et résumé de séance, statistiques | Alt+5 |
+| **Bibliothèque** | À tout moment | Référentiel du livre, règles en suspens | Alt+6 |
+
+En plus : le **nom de la campagne** (en haut à gauche) ouvre la gestion des campagnes, la **roue**
+ouvre les paramètres, **Ctrl+K** ouvre tout le reste. Chaque espace retient la page où on l'a laissé.
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────────────┐
+│ ✶ L'Éveil des Seigneurs… │ [Ce soir] Table  Héros  Domaines² Chronique Bibliothèque │ 🔍 Ctrl K │ 📅 14 Rova │ Notes │ ↶ ↷ │ ▶ Jour suivant │ ⚙ │
+├──────────────────────────────────────────────────────────────────────────────────────────┤
+│ Domaines │ Vue d'ensemble  Localités  Bâtiments  Organisations  Gestionnaires  Recettes² │
+├──────────────────────────────────────────────────────────────────────────────────────────┤
+│ Mialee ▬▬▬ 23/31 CA 16 [Secoué]   Valeros ▬ 12/44 CA 16                       Masquer │  ← bandeau Groupe (en aventure)
+├──────────────────────────────────────────────────────────────────────────────────────────┤
+│                              contenu de la page (pleine largeur)                         │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 6.4 Les grands parcours, repensés
+
+- **Préparer la séance** (Ce soir) : un coup d'œil suffit — qui est blessé, qui peut monter de
+  niveau, quel test de prestige attend, quelles recettes dorment, quel chantier finit bientôt.
+  Chaque ligne a son bouton d'action.
+- **Jouer** (Table) : la page Aventure reste le centre ; le bandeau Groupe suit sur toutes les pages,
+  les états s'expliquent d'un clic, les dés se lancent dans Ctrl+K, une règle se lit sans quitter
+  le combat. *À venir* : mode « table » plein écran (gros boutons Dégâts / Soin / Tour suivant).
+- **Gérer les domaines** (Domaines) : la vue d'ensemble devient la porte d'entrée ; *à venir* :
+  un « tour de gestion » guidé (avancer le temps → encaisser → décider des chantiers), et une vue
+  carte des localités.
+- **Se souvenir** (Chronique) : notes reliées aux règles et aux PJ par des liens, résumé de séance
+  automatique enregistrable en note, statistiques. *À venir* : frise chronologique illustrée.
+- **Vérifier une règle** (Bibliothèque ou Ctrl+K) : 34 états, ~620 sorts, ~180 dons avec la page du
+  Manuel ; les règles en suspens réunies et filtrables pour les trancher avec le MJ.
+
+### 6.5 Langage visuel
+
+- **Trois ambiances** conservées (Carnet de voyage clair, Néon nocturne, Sombre d'origine) et
+  appliquées à toute la nouvelle coquille : les nouveaux éléments n'utilisent que les jetons de
+  couleur, jamais de couleur en dur.
+- **Hiérarchie typographique** : titres en police de caractère (Fraunces / Chakra Petch selon le
+  thème), texte en Inter, chiffres de jeu en gras et grands (PV, CA, niveau).
+- **Une couleur, un sens** : or = action principale et espace actif ; rouge = danger, état
+  préjudiciable ; ambre = attention ; vert = santé ; couleurs fixes des capitaux inchangées.
+- **Cartes vivantes** : portrait ou initiale, chiffres clés à droite, jauge de PV en bas, badge
+  « Niveau à monter » ; survol qui soulève légèrement la carte.
+- **Mouvements sobres** : transition de 160 ms entre pages, apparition de la palette, respect du
+  réglage « réduire les animations » de Windows.
+
+### 6.6 Ce qui reste à faire pour une application vraiment nouvelle
+
+| Étape | Contenu | Effort |
+|---|---|---|
+| A | **Fiche de personnage « vivante »** : une seule page par héros (fiche, inventaire, sorts, journal), en onglets internes, avec tous les liens vers les règles | L |
+| B | **Mode table plein écran** pour le combat : grandes cartes PJ, boutons Dégâts / Soin / Tour suivant, initiative en frise | M |
+| C | **Tour de gestion guidé** pour l'intermède (assistant pas à pas) | M |
+| D | **Frise chronologique** de la Chronique (séances, combats, achats, niveaux) | M |
+| E | Harmoniser les anciennes pages sur la nouvelle grille (sortir les 270 styles en ligne, cartes communes) | M |
+| F | Découper `Combat.tsx`, `FicheComplete.tsx`, `fiche.rs` pour accélérer les évolutions | M |
+| G | Instantanés d'état et migrations de sauvegarde (fiabilité 2 et 5 du § 5) | M |
 
 ---
 
-## 7. Pour aller plus loin
+## 7. La version test (`claude/v2-test`)
 
-- **Installer les « Build Tools » de Visual Studio** (charge de travail « Développement Desktop
-  en C++ ») sur le PC permettrait de compiler et tester le cœur en local, et de lancer
-  `npx tauri dev`. Sans eux, seule la compilation GitHub fonctionne.
-- Ordre conseillé pour la suite : fiabilité 1 à 3 → dés reliés aux sorts et soins (4) →
-  résumé de séance (7) → tableau des points à confirmer (10).
+Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de version. Chaque étape a
+été compilée et testée par GitHub (tests du cœur, analyse stricte, essai de bout en bout Windows).
+
+### Nouvelle composition
+
+- **Six espaces** dans la barre du haut, **onglets** de l'espace actif juste en dessous, mémoire de la
+  dernière page de chaque espace, **Alt+1…6**. Barre latérale d'origine disponible en option
+  (Paramètres > Apparence > Disposition).
+- **« Ce soir »**, nouvelle page d'accueil : en-tête de campagne avec les trois actions du moment
+  (aventure, jour suivant, recherche), **le groupe** en cartes (portrait, race et classes, lieu, or,
+  niveau, CA, PV et états en aventure, badge « Niveau à monter »), **à faire** (combat en cours,
+  tests de prestige, alertes des localités, montées de niveau, règles à trancher), **chantiers en
+  cours** avec barre d'avancement, **dernièrement** (fil des 7 dernières opérations), **notes
+  épinglées**, **tuiles des espaces** avec leurs pages.
+- Transitions douces entre les pages.
+
+### Retrouver et comprendre
+
+- **Palette Ctrl+K** (bouton « Rechercher… ») : pages, actions du jour, personnages, notes et
+  **règles du livre** (34 états, ~620 sorts, ~180 dons ; recherche sans accents, en français ou en
+  anglais ; fiche complète avec la page du Manuel ; « Copier le lien pour les notes »).
+- **Dés** dans la palette : « 1d20+5 », « 2d6+3 », « 3d8-1+2d4 » puis Entrée ; détail de chaque dé et
+  8 derniers jets.
+- **Liens de notes** `[[sort:Slow|Lenteur]]`, `[[don:Power Attack]]`, `[[etat:bleed]]`, `[[pj:2]]`.
+- **États cliquables** partout (cartes d'aventure et de combat, bandeau Groupe, accueil).
+
+### À la table
+
+- **Bandeau « Groupe »** en aventure, sur toutes les pages sauf Aventure (PV, CA, santé, états).
+- **Lecture à la table** (Paramètres > Apparence) : aucun texte sous 13 px, boutons agrandis.
+- **Confirmations dans le style de l'application** (bouton rouge pour ce qui détruit).
+
+### Chronique et règles
+
+- **Résumé de séance** (Chronique > Historique) : opérations d'une période regroupées par jour,
+  copiables ou enregistrables en note de session.
+- **Règles en suspens** (Bibliothèque > Points à confirmer) : les points des six documents de travail
+  réunis, comptés et filtrables (domaine, statut, texte).
+
+### Fiabilité (cœur)
+
+- Le référentiel officiel est **partagé** au lieu d'être recopié à chaque commande.
+- Un événement de l'historique qui ne peut plus être rejoué est **signalé** (bandeau orange avec le
+  détail) au lieu d'être ignoré en silence.
+- Nouveaux modules testés : `vues::recherche`, `vues::suivi_points`, résumé de séance,
+  rapport de rejeu (+11 tests) ; l'essai de bout en bout vérifie aussi ces nouveautés.
+
+### Choix faits sans validation (tous modifiables)
+
+- Noms des espaces (« Ce soir », « Héros », « Chronique », « Bibliothèque ») et répartition des pages.
+- Disposition « Espaces » par défaut ; « Classique » en option.
+- « Montures et véhicules » comme libellé de la page Biens dans la nouvelle disposition.
+- Entrée sur une règle dans Ctrl+K copie son lien de note.
+- Source des états : « Manuel des joueurs, appendice 2 » → **point à confirmer** : la page VF.
+- Statut des règles en suspens déduit des mots des documents (« point à confirmer », « lecture à
+  valider », « sûr », « décidé ») : une ligne mal classée se corrige dans le document.
+
+---
+
+## 8. Pour tester et pour la suite
+
+- Test le plus simple : l'exécutable produit par GitHub (onglet *Actions*, dernière compilation de
+  `claude/v2-test`, artefact « gestion-pathfinder-bureau-windows »). Il lit les vraies campagnes ;
+  le format de sauvegarde ne change pas, mais une copie de `%APPDATA%\GestionPathfinder\campagnes`
+  est conseillée.
+- Avec les **Build Tools de Visual Studio** (charge « Développement Desktop en C++ »), `npx.cmd tauri dev`
+  dans `desktop/` lance l'application avec rechargement à chaud.
+- Ordre conseillé : A (fiche vivante) → B (mode table plein écran) → E (harmoniser les anciennes pages)
+  → C et D → F et G.
