@@ -1098,6 +1098,16 @@ Du **jour ${args?.du}** au **jour ${args?.au}** : 2 opération(s).
 - Jour suivant
 - Recettes encaissées (exemple)
 `);
+    case "page_historique":
+      return Promise.resolve<PageHistorique>({
+        annulees: [],
+        journal: [
+          { numero: 14, jour: 24, date: "juredi 14 Rova 4712 AR", texte: "Recettes encaissées à Sandpoint (exemple)" },
+          { numero: 13, jour: 24, date: "juredi 14 Rova 4712 AR", texte: "Lyra lance Projectile magique (exemple)" },
+          { numero: 12, jour: 23, date: "mercantdi 13 Rova 4712 AR", texte: "Jour suivant" },
+          { numero: 11, jour: 20, date: "lunedi 10 Rova 4712 AR", texte: "Construction du Bar commencée (exemple)" },
+        ],
+      });
     case "page_points":
       return Promise.resolve<PagePoints>({ avertissementsMasques: false, controles: [], total: 0, ouverts: 0, points: [] });
     case "suivi_points":

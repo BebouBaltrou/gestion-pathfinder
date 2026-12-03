@@ -936,3 +936,21 @@ kbd {
 .heros-onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--bord); margin-bottom: -8px; }
 .heros .page { padding: 0; max-width: none; animation: none; }
 .heros-notes { display: flex; flex-direction: column; gap: 12px; }
+
+/* frise de la Chronique (Historique) */
+.frise { display: flex; flex-direction: column; gap: 0; position: relative; }
+.frise-jour { display: grid; grid-template-columns: 150px 1fr; gap: 18px; position: relative; padding-bottom: 18px; }
+.frise-jour::before { content: ""; position: absolute; left: 165px; top: 6px; bottom: 0; width: 2px; background: var(--bord); }
+.frise-date { text-align: right; padding-top: 2px; }
+.frise-date strong { display: block; font-family: var(--police-marque); font-size: 17px; color: var(--or); }
+.frise-date small { color: var(--texte-doux); font-size: 12px; }
+.frise-evenements { list-style: none; margin: 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 8px; }
+.frise-evenements li {
+  position: relative; display: flex; gap: 10px; align-items: baseline; padding: 9px 14px;
+  background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon-petit); font-size: 14px;
+}
+.frise-evenements li::before {
+  content: ""; position: absolute; left: -26px; top: 13px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--fond); border: 2px solid var(--or);
+}
+.frise-numero { color: var(--texte-doux); font-size: 12px; flex: none; }

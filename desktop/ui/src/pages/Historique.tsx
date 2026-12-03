@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import type { Outils } from "../App";
-import { api, PageHistorique } from "../api";
+import { api, PageHistorique, type LigneJournal } from "../api";
+
+/** Le journal regroupé par jour de campagne (du plus récent au plus ancien) : la frise. */
+function jours(journal: LigneJournal[]): [number, string, LigneJournal[]][] {
+  const groupes: [number, string, LigneJournal[]][] = [];
+  for (const e of journal) {
+    const dernier = groupes[groupes.length - 1];
+    if (dernier && dernier[0] === e.jour) dernier[2].push(e);
+    else groupes.push([e.jour, e.date, [e]]);
+  }
+  return groupes;
+}
 import { Markdown } from "../composants/Markdown";
 
 export function Historique({ outils }: { outils: Outils }) {
@@ -39,12 +50,21 @@ export function Historique({ outils }: { outils: Outils }) {
         {p.journal.length === 0 ? (
           <p className="doux">Rien pour l'instant.</p>
         ) : (
-          <div className="carte tableau-repartition">
-            {p.journal.map((e) => (
-              <div className="ligne-journal" key={e.numero}>
-                <span className="doux">#{e.numero}</span>
-                <span className="doux">Jour {e.jour} — {e.date}</span>
-                <span>{e.texte}</span>
+          <div className="frise">
+            {jours(p.journal).map(([jour, date, lignes]) => (
+              <div className="frise-jour" key={jour}>
+                <div className="frise-date">
+                  <strong>Jour {jour}</strong>
+                  <small>{date}</small>
+                </div>
+                <ol className="frise-evenements">
+                  {lignes.map((e) => (
+                    <li key={e.numero}>
+                      <span className="frise-numero">#{e.numero}</span>
+                      <span>{e.texte}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
             ))}
           </div>
