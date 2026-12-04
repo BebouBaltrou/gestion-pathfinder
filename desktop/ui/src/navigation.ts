@@ -50,6 +50,7 @@ export const ESPACES: Espace[] = [
     resume: "L'intermède : localités, bâtiments, organisations, recettes.",
     pages: [
       ["tableau", "Vue d'ensemble"],
+      ["carte", "Carte de Golarion"],
       ["localites", "Localités"],
       ["batiments", "Bâtiments"],
       ["organisations", "Organisations"],
