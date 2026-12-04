@@ -1,39 +1,21 @@
 .carte-page { display: flex; flex-direction: column; gap: 10px; }
 .carte-entete { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-.carte-fil button, .carte-fil span { background: none; border: 0; color: var(--texte-moyen); font: inherit; padding: 4px 6px; cursor: pointer; }
-.carte-fil .actif { color: var(--or); font-weight: 700; }
-.carte-note { color: var(--texte-doux); font-size: 0.85em; margin: 0; }
-.carte-astuce { color: var(--or); font-weight: 600; }
-.carte-cadre { position: relative; border: 1px solid var(--bord-fort); border-radius: var(--rayon); overflow: hidden; background: var(--carte); }
-.carte-svg { width: 100%; height: auto; aspect-ratio: 5 / 3; display: block; touch-action: none; cursor: grab; }
-.carte-zoom { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; gap: 4px; }
-.carte-svg .mer { fill: color-mix(in srgb, var(--travail) 28%, var(--fond)); }
-.carte-svg .mer-interieure { fill: color-mix(in srgb, var(--travail) 28%, var(--fond)); stroke: var(--bord-fort); }
-.carte-svg .terre { fill: color-mix(in srgb, var(--marchandises) 30%, var(--carte)); stroke: var(--bord-fort); stroke-width: 2; }
-.carte-svg .montagne { fill: color-mix(in srgb, var(--texte-doux) 55%, var(--carte)); stroke: var(--bord-fort); }
-.carte-continent { fill: var(--texte-doux); font-size: 26px; letter-spacing: 4px; font-family: var(--police-titre); opacity: 0.8; pointer-events: none; }
-.carte-mer-nom, .carte-sous-nom { fill: var(--texte-doux); font-size: 16px; font-style: italic; pointer-events: none; }
-.carte-epingle { cursor: pointer; }
-.carte-epingle circle { fill: var(--carte); stroke: var(--bord-fort); stroke-width: 2; }
-.carte-epingle .coeur { fill: var(--texte-doux); stroke: none; }
-.carte-epingle.joue circle { stroke: var(--or); }
-.carte-epingle.joue .coeur { fill: var(--or); }
-.carte-epingle text { fill: var(--texte-fort); font-size: 20px; font-weight: 700; paint-order: stroke; stroke: var(--carte); stroke-width: 4px; }
-.carte-epingle:hover circle, .carte-epingle:focus circle { stroke: var(--or-clair); stroke-width: 4; }
-.carte-legende { display: flex; flex-wrap: wrap; gap: 14px; color: var(--texte-doux); font-size: 0.85em; }
-.pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--bord-fort); margin-right: 4px; }
-.pastille.joue { border-color: var(--or); background: var(--or); }
-.carte-nonplacees { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.carte-ville { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-.carte-fiche { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 14px; }
-.carte-fiche h2, .carte-fiche h3 { margin-top: 0; }
-.carte-lieu { color: var(--texte-moyen); }
-.carte-confirmer { color: var(--orange); font-size: 0.8em; }
+.carte-fil { display: flex; gap: 6px; }
+.carte-fil .actif, .carte-liste .actif { border-color: var(--or); color: var(--or); font-weight: 700; }
+.carte-note { color: var(--texte-doux); font-size: 0.8em; margin: 0; }
+.carte-grille { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; }
+@media (max-width: 900px) { .carte-grille { grid-template-columns: 1fr; } }
+.carte-cadre { border: 1px solid var(--bord-fort); border-radius: var(--rayon); overflow: hidden; background: var(--carte); min-height: 420px; }
+.carte-iframe { width: 100%; height: 70vh; min-height: 420px; border: 0; display: block; }
+.carte-lateral { display: flex; flex-direction: column; gap: 8px; }
+.carte-liste { display: flex; flex-wrap: wrap; gap: 6px; }
+.carte-fiche { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 12px; }
+.carte-fiche h2, .carte-fiche h3 { margin: 0 0 6px; }
+.carte-lieu { color: var(--texte-moyen); margin: 4px 0 8px; }
+.carte-lien { color: var(--or); font-size: 0.85em; }
 .carte-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; text-align: center; }
-.carte-chiffres b { display: block; font-size: 1.15em; }
-.carte-chiffres span { color: var(--texte-doux); font-size: 0.78em; }
-.carte-quartier { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; margin: 8px 0; border-radius: var(--rayon); background: color-mix(in srgb, var(--marchandises) 14%, var(--carte-2)); }
-.carte-batiment { padding: 6px 10px; border: 1px solid var(--bord-fort); border-radius: var(--rayon-petit); background: var(--carte); font-size: 0.85em; }
+.carte-chiffres b { display: block; font-size: 1.1em; }
+.carte-chiffres span { color: var(--texte-doux); font-size: 0.75em; }
+.carte-quartier { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; margin: 8px 0; border-radius: var(--rayon); background: color-mix(in srgb, var(--marchandises) 14%, var(--carte-2)); }
+.carte-batiment { padding: 5px 9px; border: 1px solid var(--bord-fort); border-radius: var(--rayon-petit); background: var(--carte); font-size: 0.85em; }
 .carte-batiment.favori { border-color: var(--or); }
-.carte-epingle circle.zone { fill: transparent; stroke: none; }
-.carte-svg .bord-mer { stroke: var(--bord-fort); stroke-width: 2; }
