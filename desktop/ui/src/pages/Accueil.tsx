@@ -24,6 +24,13 @@ export function Accueil({ outils, allerEspace }: { outils: Outils; allerEspace: 
   const [recent, setRecent] = useState<LigneJournal[]>([]);
   const [notes, setNotes] = useState<NoteVue[]>([]);
   const [suivi, setSuivi] = useState<SuiviPoints | null>(null);
+  const [premiersMasques, setPremiersMasques] = useState(() => {
+    try {
+      return window.localStorage.getItem("gestion-pathfinder.premiers-pas") === "non";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     api.listePersonnages().then(setPjs, () => setPjs([]));
@@ -56,6 +63,16 @@ export function Accueil({ outils, allerEspace }: { outils: Outils; allerEspace: 
   if (suivi && suivi.aConfirmer > 0)
     aFaire.push({ texte: `${suivi.aConfirmer} règle(s) du livre attendent une décision avec le MJ.`, grave: false, page: "points", action: "Trancher" });
 
+  // Premiers pas : un guide tant que la campagne est neuve (masquable)
+  const etapes: [string, boolean, Page][] = [
+    ["Créer un héros", (pjs ?? []).length > 0, "personnages"],
+    ["Remplir sa fiche (race, classe, caractéristiques)", (pjs ?? []).some((p) => p.fiche !== null), "personnages"],
+    ["Fonder une localité (pour l'intermède)", (tableau?.localites.length ?? 0) > 0, "localites"],
+    ["Partir à l'aventure", enAventure || recent.length > 3, "aventure"],
+    ["Épingler une première note", notes.length > 0, "notes"],
+  ];
+  const premiersPas = !premiersMasques && pjs !== null && etapes.some(([, fait]) => !fait);
+
   const santeDe = (id: number) => aventure?.personnages.find((p) => p.id === id) ?? null;
 
   return (
@@ -81,6 +98,40 @@ export function Accueil({ outils, allerEspace }: { outils: Outils; allerEspace: 
           </button>
         </div>
       </section>
+
+      {premiersPas && (
+        <section className="carte premiers-pas">
+          <div className="accueil-bloc-tete">
+            <h2>Premiers pas</h2>
+            <button
+              className="bouton discret"
+              onClick={() => {
+                setPremiersMasques(true);
+                try {
+                  window.localStorage.setItem("gestion-pathfinder.premiers-pas", "non");
+                } catch {
+                  /* masqué jusqu'à la fermeture */
+                }
+              }}
+            >
+              Masquer
+            </button>
+          </div>
+          <ol>
+            {etapes.map(([texte, fait, page]) => (
+              <li key={texte} className={fait ? "fait" : ""}>
+                <span className="coche" aria-hidden="true">{fait ? "✓" : ""}</span>
+                <span className="texte">{texte}</span>
+                {!fait && (
+                  <button className="bouton discret" onClick={() => outils.aller(page)}>
+                    Y aller →
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="accueil-bloc">
         <div className="accueil-bloc-tete">

@@ -1,3 +1,29 @@
+# Guide de découverte de la V2 (à lire en premier)
+
+Dix minutes pour faire le tour. Lancez l'exécutable de test (voir § 8), ouvrez votre campagne, puis :
+
+1. **« Ce soir »** s'ouvre (Alt+1). Regardez le groupe, la colonne « À faire » et « Dernièrement ».
+   Sur une campagne neuve, une liste « Premiers pas » vous guide.
+2. **Changez d'espace** avec la barre du haut ou **Alt+1 à Alt+6**. Sous la barre, les onglets
+   de l'espace. Chaque espace se souvient de la page où vous l'avez laissé.
+3. Appuyez sur **Ctrl+K** et tapez « lenteur », puis « saignement », puis « 2d6+3 » et Entrée.
+   Essayez aussi le nom d'un de vos héros ou d'une note.
+4. **Héros** (Alt+3) : cliquez un médaillon, parcourez les onglets **Fiche**, **Inventaire**,
+   **Compte et lieu**, **Notes** ; essayez « Imprimer » (« Microsoft Print to PDF » pour un PDF).
+5. **Table** (Alt+2) : lancez une aventure ; le **bandeau Groupe** apparaît alors sur les autres pages.
+   **Alt+T** passe en mode table (gros boutons Dégâts / Soin / Tour suivant). Cliquez un état pour lire
+   sa règle. Onglets **Adversaires** (ennemis en saisie libre) et **Arbitre de magie**.
+6. **Domaines** (Alt+4) : « Ce soir » › À faire › **Tour de gestion pas à pas** pour l'intermède.
+7. **Chronique** (Alt+5) › Historique : la **frise** et le **résumé de séance** (à garder en note).
+8. **Bibliothèque** (Alt+6) › Points à confirmer : les **règles en suspens** à trancher avec le MJ
+   (dont les nouvelles M1 à M4 sur la magie).
+9. **?** ou **F1** : tous les raccourcis. Paramètres › Apparence : thèmes, **Lecture à la table**,
+   **Disposition** (revenir à la barre latérale si vous la préférez).
+
+Dites ce qui vous plaît, ce qui gêne, ce qui manque : tout est réglable.
+
+---
+
 # Audit de l'application et plan de la V2 — 03-04/12/2026
 
 Bilan établi en lisant le code de la branche `claude/v1.2` (version 1.2.33), pas seulement la
@@ -307,6 +333,12 @@ Partie de `claude/v1.2` (1.2.33), sans toucher à cette branche ni publier de ve
   instantané toutes les 50 opérations) ; résultat vérifié identique au rejeu complet par des tests.
 - **Migrations de sauvegarde versionnées** : chaîne explicite 1 → 2 → 3, et un fichier d'une version
   plus récente est refusé avec un message clair au lieu d'une erreur technique (tests).
+
+### Confort
+
+- **Aide des raccourcis** (touche « ? » ou F1, ou Ctrl+K « raccourcis »).
+- **Premiers pas** sur « Ce soir » tant que la campagne est neuve : créer un héros, remplir sa fiche,
+  fonder une localité, partir à l'aventure, épingler une note (masquable).
 
 ### Magie et adversaires
 

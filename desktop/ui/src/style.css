@@ -1027,3 +1027,20 @@ kbd {
 .magie-resultat ul { margin: 4px 0; padding-left: 18px; font-size: 14px; }
 .magie-resultat small { color: var(--texte-doux); }
 .fin-rencontre { align-self: flex-start; }
+
+/* aide des raccourcis */
+.aide-raccourcis { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 0; }
+.aide-raccourcis > div { display: contents; }
+.aide-raccourcis dt { white-space: nowrap; color: var(--texte-doux); }
+.aide-raccourcis dd { margin: 0; }
+
+/* premiers pas (accueil) */
+.premiers-pas ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.premiers-pas li { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.premiers-pas .coche {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 13px; font-weight: 800;
+  border: 2px solid var(--bord-fort); color: var(--or-sombre);
+}
+.premiers-pas li.fait .coche { background: var(--vert); border-color: var(--vert); }
+.premiers-pas li.fait .texte { color: var(--texte-doux); text-decoration: line-through; }
+.premiers-pas .texte { flex: 1; }
