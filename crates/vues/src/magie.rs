@@ -76,7 +76,7 @@ pub fn total_dissipation(d20: u32, nls: u32, bonus: i32) -> i32 {
 pub fn dissipation_ciblee(d20: u32, nls: u32, effets: &[(String, u32)]) -> ResultatMagie {
     let total = total_dissipation(d20, nls, 0);
     let mut ordre: Vec<&(String, u32)> = effets.iter().collect();
-    ordre.sort_by(|a, b| b.1.cmp(&a.1));
+    ordre.sort_by_key(|e| std::cmp::Reverse(e.1));
     let mut explication = vec![format!(
         "Test de dissipation : d20 ({d20}) + NLS ({nls}) = {total}."
     )];
