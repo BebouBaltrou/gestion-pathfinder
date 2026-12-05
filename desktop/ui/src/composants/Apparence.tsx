@@ -59,7 +59,13 @@ function facteurEchelle(id: string): number {
 }
 
 export function appliquerEchelle(id: string) {
-  document.documentElement.style.zoom = String(facteurEchelle(id));
+  const facteur = facteurEchelle(id);
+  const racine = document.documentElement;
+  racine.style.zoom = String(facteur);
+  // Les règles « @media » ignorent ce zoom : on donne donc à la mise en page la largeur réellement
+  // disponible (en pixels de la page), pour que la barre du haut se replie au lieu de déborder de l'écran.
+  const utile = window.innerWidth / facteur;
+  racine.dataset.largeur = utile < 1000 ? "tres-etroit" : utile < 1320 ? "etroit" : utile < 1600 ? "moyen" : "large";
 }
 
 function echelleEnregistree(): string {

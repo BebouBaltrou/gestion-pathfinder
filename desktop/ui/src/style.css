@@ -1044,3 +1044,25 @@ kbd {
 .premiers-pas li.fait .coche { background: var(--vert); border-color: var(--vert); }
 .premiers-pas li.fait .texte { color: var(--texte-doux); text-decoration: line-through; }
 .premiers-pas .texte { flex: 1; }
+
+/* ================================================================= largeur utile (zoom compris) */
+/* Garde-fou : la barre du haut passe à la ligne plutôt que de sortir de l'écran. */
+.barre-espaces, .barre-haut { flex-wrap: wrap; row-gap: 8px; }
+.barre-espaces-outils { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.espaces { max-width: 100%; overflow-x: auto; }
+:root[data-largeur="moyen"] .barre-espaces .masquable,
+:root[data-largeur="moyen"] .barre-espaces .jour-campagne,
+:root[data-largeur="etroit"] .barre-espaces .masquable,
+:root[data-largeur="etroit"] .barre-espaces .jour-campagne,
+:root[data-largeur="tres-etroit"] .barre-espaces .masquable,
+:root[data-largeur="tres-etroit"] .barre-espaces .jour-campagne,
+:root[data-largeur="etroit"] .barre-haut .masquable,
+:root[data-largeur="tres-etroit"] .barre-haut .masquable { display: none; }
+:root[data-largeur="etroit"] .espace-nom, :root[data-largeur="tres-etroit"] .espace-nom { display: none; }
+:root[data-largeur="etroit"] .espace-onglet, :root[data-largeur="tres-etroit"] .espace-onglet { padding: 0 12px; }
+:root[data-largeur="etroit"] .marque-compacte, :root[data-largeur="tres-etroit"] .marque-compacte { min-width: 0; flex: 0 1 170px; }
+:root[data-largeur="tres-etroit"] .espaces { order: 3; width: 100%; justify-content: space-between; }
+:root[data-largeur="tres-etroit"] .navigation { width: 76px; }
+:root[data-largeur="tres-etroit"] .navigation .libelle, :root[data-largeur="tres-etroit"] .marque-texte, :root[data-largeur="tres-etroit"] .groupe-nav-titre { display: none; }
+:root[data-largeur="etroit"] .tour-gestion, :root[data-largeur="tres-etroit"] .tour-gestion { width: 340px; }
+:root[data-largeur="etroit"] .avec-tour .zone-principale, :root[data-largeur="tres-etroit"] .avec-tour .zone-principale { margin-right: 0; }
