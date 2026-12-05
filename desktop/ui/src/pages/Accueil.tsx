@@ -267,13 +267,22 @@ export function Accueil({ outils, allerEspace }: { outils: Outils; allerEspace: 
           </div>
           <div className="accueil-notes">
             {notes.map((n) => (
-              <button key={n.id} type="button" className="carte accueil-note" onClick={() => ouvrirLien("note", String(n.id), outils.aller)}>
+              <div
+                key={n.id}
+                role="button"
+                tabIndex={0}
+                className="carte accueil-note"
+                onClick={() => ouvrirLien("note", String(n.id), outils.aller)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") ouvrirLien("note", String(n.id), outils.aller);
+                }}
+              >
                 <strong>{n.titre || "(sans titre)"}</strong>
                 <small className="doux">{n.genreNom}</small>
                 <div className="accueil-note-texte">
                   <Markdown texte={n.texte.length > 260 ? n.texte.slice(0, 260) + "…" : n.texte} />
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         </section>

@@ -590,6 +590,28 @@ fn rechercher_regles(requete: String) -> Vec<vues::recherche::ResultatRegle> {
     vues::recherche::rechercher_regles(&requete, 30)
 }
 
+/// Ouvre la carte de Golarion (PathfinderWiki) dans une fenêtre à part de l'application : intégrée
+/// dans une page, la carte ne charge pas ses tuiles. Asynchrone : créer une fenêtre dans une commande
+/// synchrone bloque sous Windows.
+#[tauri::command]
+async fn ouvrir_carte(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    if !url.starts_with("https://map.pathfinderwiki.com/") {
+        return Err("Adresse de carte non reconnue.".into());
+    }
+    let adresse = tauri::Url::parse(&url).map_err(|e| e.to_string())?;
+    if let Some(fenetre) = tauri::Manager::get_webview_window(&app, "carte") {
+        fenetre.navigate(adresse).map_err(|e| e.to_string())?;
+        fenetre.set_focus().map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+    tauri::WebviewWindowBuilder::new(&app, "carte", tauri::WebviewUrl::External(adresse))
+        .title("Carte de Golarion — PathfinderWiki")
+        .inner_size(1280.0, 860.0)
+        .build()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 /// Demande à l'arbitre de magie (contresort, dissipation, résistance à la magie).
 #[derive(serde::Deserialize)]
 #[serde(tag = "genre", rename_all = "camelCase")]
@@ -871,6 +893,7 @@ fn main() {
             suivi_points,
             resume_periode,
             arbitre_magie,
+            ouvrir_carte,
             page_referentiel,
             page_parametres,
             page_modeles,

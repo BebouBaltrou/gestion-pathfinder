@@ -876,6 +876,7 @@ export const api = {
   pageHistorique: () => appeler<PageHistorique | null>("page_historique"),
   pagePoints: () => appeler<PagePoints>("page_points"),
   suiviPoints: () => appeler<SuiviPoints>("suivi_points"),
+  ouvrirCarte: (url: string) => appeler<void>("ouvrir_carte", { url }),
   arbitreMagie: (demande: DemandeMagie) => appeler<ResultatMagie>("arbitre_magie", { demande }),
   resumePeriode: (du: number, au: number) => appeler<string | null>("resume_periode", { du, au }),
   rechercherRegles: (requete: string) => appeler<ResultatRegle[]>("rechercher_regles", { requete }),
@@ -1097,6 +1098,9 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
   if (inventaire) return inventaire;
   const date = (j: number) => `${["lunedi", "marnedi", "mercantdi", "juredi", "ventdi", "astredi", "solardi"][j % 7]} ${j - 10} Rova 4712 AR`;
   switch (cmd) {
+    case "ouvrir_carte":
+      window.open(String(args?.url ?? ""), "_blank");
+      return Promise.resolve();
     case "arbitre_magie":
       return Promise.resolve<ResultatMagie>({ reussi: true, total: 19, dd: 17, effetDissipe: "Vol", explication: ["(aperçu) Test de dissipation : 19 contre DD 17."], source: "(aperçu)" });
     case "resume_periode":

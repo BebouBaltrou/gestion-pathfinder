@@ -63,12 +63,15 @@ export function Carte({ outils }: { outils: Outils }) {
             <button key={n.id} className={"bouton" + (niveau === n.id ? " actif" : "")} onClick={() => setNiveau(n.id)}>{n.nom}</button>
           ))}
         </nav>
-        <span className="carte-note">Zoomez à la molette ou au doigt : la carte s'affine du monde jusqu'aux villes.</span>
+        <span className="carte-note">Zoomez à la molette ou au doigt : la carte s'affine du monde jusqu'aux villes. Si elle reste vide ici, ouvrez-la en grand.</span>
+        <button className="bouton principal" onClick={() => api.ouvrirCarte(src).catch(() => undefined)} title="La carte s'ouvre dans une fenêtre à part, en grand (connexion internet nécessaire)">
+          Ouvrir la carte en grand
+        </button>
       </div>
       <div className="carte-grille">
         <div className="carte-cadre">
           {enLigne ? (
-            <iframe key={src} className="carte-iframe" src={src} title="Carte de Golarion" loading="lazy" referrerPolicy="origin-when-cross-origin" />
+            <iframe key={src} className="carte-iframe" src={src} title="Carte de Golarion" referrerPolicy="origin-when-cross-origin" />
           ) : (
             <p className="carte-lieu" style={{ padding: 16 }}>La carte de Golarion a besoin d'une connexion internet. Le résumé de la localité reste disponible à droite.</p>
           )}
