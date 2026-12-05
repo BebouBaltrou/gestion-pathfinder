@@ -1,0 +1,21 @@
+.carte-page { display: flex; flex-direction: column; gap: 10px; }
+.carte-entete { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.carte-fil { display: flex; gap: 6px; }
+.carte-fil .actif, .carte-liste .actif { border-color: var(--or); color: var(--or); font-weight: 700; }
+.carte-note { color: var(--texte-doux); font-size: 0.8em; margin: 0; }
+.carte-grille { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; }
+@media (max-width: 900px) { .carte-grille { grid-template-columns: 1fr; } }
+.carte-cadre { border: 1px solid var(--bord-fort); border-radius: var(--rayon); overflow: hidden; background: var(--carte); min-height: 420px; }
+.carte-iframe { width: 100%; height: 70vh; min-height: 420px; border: 0; display: block; }
+.carte-lateral { display: flex; flex-direction: column; gap: 8px; }
+.carte-liste { display: flex; flex-wrap: wrap; gap: 6px; }
+.carte-fiche { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 12px; }
+.carte-fiche h2, .carte-fiche h3 { margin: 0 0 6px; }
+.carte-lieu { color: var(--texte-moyen); margin: 4px 0 8px; }
+.carte-lien { color: var(--or); font-size: 0.85em; }
+.carte-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; text-align: center; }
+.carte-chiffres b { display: block; font-size: 1.1em; }
+.carte-chiffres span { color: var(--texte-doux); font-size: 0.75em; }
+.carte-quartier { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; margin: 8px 0; border-radius: var(--rayon); background: color-mix(in srgb, var(--marchandises) 14%, var(--carte-2)); }
+.carte-batiment { padding: 5px 9px; border: 1px solid var(--bord-fort); border-radius: var(--rayon-petit); background: var(--carte); font-size: 0.85em; }
+.carte-batiment.favori { border-color: var(--or); }
