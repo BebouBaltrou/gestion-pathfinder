@@ -4,6 +4,7 @@ import type { Outils } from "../App";
 import { api, CarteLocalite, CartePersonnage, TableauDeBord } from "../api";
 import { NIVEAUX, NiveauId, nettoyer, urlCarte } from "../carte-donnees";
 import { VILLES } from "../carte-villes";
+import { CarteHorsLigne, type VueHorsLigne } from "../composants/CarteHorsLigne";
 
 const CLE_LIENS = "gestion-pathfinder.carte.liens";
 
@@ -21,6 +22,7 @@ export function Carte({ outils }: { outils: Outils }) {
   const [niveau, setNiveau] = useState<NiveauId>("region");
   const [liens, setLiens] = useState<Record<string, string>>(lireLiens);
   const [enLigne, setEnLigne] = useState(navigator.onLine);
+  const [vue, setVue] = useState<VueHorsLigne>("varisie");
 
   useEffect(() => {
     api.tableauDeBord().then(setT);
@@ -60,21 +62,29 @@ export function Carte({ outils }: { outils: Outils }) {
       <div className="carte-entete">
         <nav className="carte-fil" aria-label="Niveau de zoom">
           {NIVEAUX.map((n) => (
-            <button key={n.id} className={"bouton" + (niveau === n.id ? " actif" : "")} onClick={() => setNiveau(n.id)}>{n.nom}</button>
+            <button key={n.id} className={"bouton" + (niveau === n.id ? " actif" : "")} onClick={() => {
+                setNiveau(n.id);
+                setVue(n.id === "monde" ? "monde" : "varisie");
+              }}>{n.nom}</button>
           ))}
         </nav>
-        <span className="carte-note">Zoomez à la molette ou au doigt : la carte s'affine du monde jusqu'aux villes. Si elle reste vide ici, ouvrez-la en grand.</span>
-        <button className="bouton principal" onClick={() => api.ouvrirCarte(src).catch(() => undefined)} title="La carte s'ouvre dans une fenêtre à part, en grand (connexion internet nécessaire)">
-          Ouvrir la carte en grand
+        <span className="carte-note">
+          {enLigne
+            ? "Ci-dessous, la carte enregistrée (sans Internet). La vraie carte, avec toutes les villes et un zoom infini, s'ouvre en grand."
+            : "Hors ligne : la carte enregistrée reste disponible. La vraie carte reviendra avec la connexion."}
+        </span>
+        <button
+          className="bouton principal"
+          disabled={!enLigne}
+          onClick={() => api.ouvrirCarte(src).catch(() => undefined)}
+          title="La vraie carte de PathfinderWiki, dans une fenêtre à part (connexion internet nécessaire)"
+        >
+          Ouvrir la vraie carte en grand
         </button>
       </div>
       <div className="carte-grille">
         <div className="carte-cadre">
-          {enLigne ? (
-            <iframe key={src} className="carte-iframe" src={src} title="Carte de Golarion" referrerPolicy="origin-when-cross-origin" />
-          ) : (
-            <p className="carte-lieu" style={{ padding: 16 }}>La carte de Golarion a besoin d'une connexion internet. Le résumé de la localité reste disponible à droite.</p>
-          )}
+          <CarteHorsLigne vue={vue} onVue={setVue} />
         </div>
         <aside className="carte-lateral">
           <h3>Nos localités</h3>

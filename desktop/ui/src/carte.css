@@ -19,3 +19,11 @@
 .carte-quartier { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; margin: 8px 0; border-radius: var(--rayon); background: color-mix(in srgb, var(--marchandises) 14%, var(--carte-2)); }
 .carte-batiment { padding: 5px 9px; border: 1px solid var(--bord-fort); border-radius: var(--rayon-petit); background: var(--carte); font-size: 0.85em; }
 .carte-batiment.favori { border-color: var(--or); }
+.carte-hors-ligne { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.carte-hors-ligne-barre { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.carte-hors-ligne-barre .actif { border-color: var(--or); color: var(--or); font-weight: 700; }
+.carte-hors-ligne-cadre { position: relative; height: 62vh; min-height: 380px; overflow: hidden; border-radius: var(--rayon-petit); background: #03060c; cursor: zoom-in; touch-action: none; }
+.carte-hors-ligne-cadre.deplacable { cursor: grab; }
+.carte-hors-ligne-cadre.deplacable:active { cursor: grabbing; }
+.carte-hors-ligne-cadre img { width: 100%; height: 100%; object-fit: contain; transform-origin: center; user-select: none; transition: transform 80ms linear; }
+.carte-hors-ligne-source { color: var(--texte-doux); font-size: 12px; }

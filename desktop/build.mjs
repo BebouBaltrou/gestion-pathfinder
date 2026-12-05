@@ -26,7 +26,7 @@ await build({
     __MOCK__: mock ? "true" : "false",
     __MAJ_TOKEN__: JSON.stringify(process.env.VITE_MAJ_TOKEN || ""),
   },
-  loader: { ".woff2": "file", ".woff": "file" },
+  loader: { ".woff2": "file", ".woff": "file", ".jpg": "file" },
   assetNames: "polices/[name]-[hash]",
   nodePaths: process.env.NODE_PATH ? process.env.NODE_PATH.split(":") : [],
   logLevel: "info",
