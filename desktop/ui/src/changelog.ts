@@ -5,6 +5,13 @@ export type NotesVersion = { version: string; changements: string[] };
 
 export const NOTES: NotesVersion[] = [
   {
+    version: "1.2.34",
+    changements: [
+      "Synchronisation Wi-Fi entre le PC et le téléphone par QR code (Paramètres, « Téléphone et synchronisation »).",
+      "QR code sur le PC pour télécharger l'application Android.",
+    ],
+  },
+  {
     version: "1.2.33",
     changements: [
       "Barre de progression du téléchargement de la mise à jour, aux couleurs du thème choisi.",
