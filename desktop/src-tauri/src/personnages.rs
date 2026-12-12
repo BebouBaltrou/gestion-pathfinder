@@ -112,8 +112,7 @@ pub fn evenement_fiche(s: S, pj: u32, evenement: EvenementFiche) -> Retour {
 
 #[tauri::command]
 pub fn classes_prestige(s: S, pj: u32) -> Option<Vec<vp::ClassePrestigeVue>> {
-    session(&s)
-        .avec_etat(|e| vp::classes_prestige(e, IdPersonnage(pj)))
+    session(&s).avec_etat(|e| vp::classes_prestige(e, IdPersonnage(pj)))
 }
 
 #[tauri::command]

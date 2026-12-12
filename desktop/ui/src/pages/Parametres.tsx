@@ -3,6 +3,7 @@ import type { Outils } from "../App";
 import { api } from "../api";
 import { Apparence } from "../composants/Apparence";
 import { MiseAJour } from "../composants/MiseAJour";
+import { Synchro } from "../composants/Synchro";
 import type { RegleInfo } from "../fiche-types";
 import { ParametresIntermede } from "./ParametresIntermede";
 
@@ -43,6 +44,9 @@ export function Parametres({ outils }: { outils: Outils }) {
       </div>
       <Categorie titre="Apparence" ouverte>
         <Apparence />
+      </Categorie>
+      <Categorie titre="Téléphone et synchronisation">
+        <Synchro outils={outils} />
       </Categorie>
       <Categorie titre="Mise à jour">
         <MiseAJour />

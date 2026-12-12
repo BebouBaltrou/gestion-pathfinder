@@ -40,7 +40,7 @@ data/            referentiel_officiel.json (source de vérité des données du l
 ```
 
 - Toute règle vit dans le cœur (`crates/`), jamais dans l'interface : l'interface affiche
-  ce que `crates/vues` calcule et agit via les commandes de `desktop/src-tauri/src/main.rs`.
+  ce que `crates/vues` calcule et agit via les commandes de `desktop/src-tauri/src/lib.rs` (partagé ordinateur/Android).
 - **Statistiques** (`crates/vues/src/statistiques.rs`) : tout ce qui a une valeur en pc entre dans le
   patrimoine par une *source* (`SOURCES`) et une catégorie (`CATEGORIES`). Toute nouvelle chose
   qui a une valeur (montures, véhicules, familiers…) doit y ajouter une source : total, répartition,

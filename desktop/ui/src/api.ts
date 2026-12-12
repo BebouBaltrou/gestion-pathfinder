@@ -747,7 +747,7 @@ function pont(): Invoke {
   return () => Promise.reject(new Error("L'interface doit être lancée depuis l'application."));
 }
 
-const appeler = <T>(cmd: string, args?: Record<string, unknown>) => pont()(cmd, args) as Promise<T>;
+export const appeler = <T>(cmd: string, args?: Record<string, unknown>) => pont()(cmd, args) as Promise<T>;
 
 export const api = {
   etatApp: () => appeler<EtatApp>("etat_app"),

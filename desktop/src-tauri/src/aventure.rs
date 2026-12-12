@@ -843,20 +843,19 @@ pub fn catalogue_sorts() -> Vec<SortCatalogueVue> {
 pub fn aventure_prendre_forme(s: S, pj: u32, forme: String, creature: String) -> Retour {
     let mut x = session(&s);
     if x.combat.is_some() {
-        return Retour::erreur(
-            "Un combat est en cours : prendre la forme depuis le combat",
-        );
+        return Retour::erreur("Un combat est en cours : prendre la forme depuis le combat");
     }
     let Some(etat) = x.avec_etat(|e| e.aventure.clone()).flatten() else {
         return Retour::erreur("Aucune aventure en cours");
     };
     let contextes = x.contextes();
-    let evenements = match combat::hors_combat::evenements_forme_animale(&etat, pj, &forme, &creature, &|id| {
-        contextes.get(&id).cloned()
-    }) {
-        Ok(e) => e,
-        Err(e) => return Retour::erreur(e),
-    };
+    let evenements =
+        match combat::hors_combat::evenements_forme_animale(&etat, pj, &forme, &creature, &|id| {
+            contextes.get(&id).cloned()
+        }) {
+            Ok(e) => e,
+            Err(e) => return Retour::erreur(e),
+        };
     x.executer(
         Evenement::Groupe {
             libelle: "Forme animale (hors combat)".into(),
@@ -904,7 +903,11 @@ pub fn combat_creatures_forme(forme: String) -> Vec<CreatureForme> {
             ca: c.ca,
             init: c.init,
             sauvegardes: c.sauvegardes.iter().map(|(k, v)| (k.clone(), *v)).collect(),
-            caracteristiques: c.caracteristiques.iter().map(|(k, v)| (k.clone(), *v)).collect(),
+            caracteristiques: c
+                .caracteristiques
+                .iter()
+                .map(|(k, v)| (k.clone(), *v))
+                .collect(),
             modificateurs: c
                 .caracteristiques
                 .iter()
@@ -912,7 +915,11 @@ pub fn combat_creatures_forme(forme: String) -> Vec<CreatureForme> {
                 .collect(),
             vitesse: c.vitesse.clone(),
             attaques: c.attaques.clone(),
-            lignes: c.lignes.iter().map(|l| (l.libelle.clone(), l.valeur.clone())).collect(),
+            lignes: c
+                .lignes
+                .iter()
+                .map(|l| (l.libelle.clone(), l.valeur.clone()))
+                .collect(),
         })
         .collect()
 }
