@@ -5,6 +5,10 @@ export type NotesVersion = { version: string; changements: string[] };
 
 export const NOTES: NotesVersion[] = [
   {
+    version: "1.2.35",
+    changements: ["Sécurité : l’installeur ne contient plus de clé d’accès GitHub."],
+  },
+  {
     version: "1.2.34",
     changements: [
       "Synchronisation Wi-Fi entre le PC et le téléphone par QR code (Paramètres, « Téléphone et synchronisation »).",

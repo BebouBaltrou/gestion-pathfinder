@@ -34,8 +34,6 @@ jobs:
     permissions:
       contents: write
     env:
-      # Jeton de lecture seule pour la vérification des mises à jour (dépôt privé).
-      VITE_MAJ_TOKEN: ${{ secrets.MAJ_TOKEN }}
       # Signature des mises à jour (clé privée, jamais dans le dépôt).
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -60,11 +58,6 @@ jobs:
         run: npm run build
       - name: Icônes
         run: npx tauri icon src-tauri/icone-source.png
-      - name: Accès au dépôt privé pour la mise à jour (jeton écrit dans la configuration du build, non commité)
-        env:
-          MAJ_TOKEN: ${{ secrets.MAJ_TOKEN }}
-        run: |
-          node -e 'const fs=require("fs");const f="src-tauri/tauri.conf.json";const c=JSON.parse(fs.readFileSync(f,"utf8"));c.plugins.updater.headers={Authorization:"token "+process.env.MAJ_TOKEN,Accept:"application/octet-stream"};fs.writeFileSync(f,JSON.stringify(c,null,2))'
       - name: Compilation (installeur signé)
         run: |
           # Vide les installeurs gardés en cache : sinon le fichier de signature lu plus bas peut être celui d'une ancienne version.

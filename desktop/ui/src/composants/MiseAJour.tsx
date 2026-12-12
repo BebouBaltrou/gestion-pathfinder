@@ -11,7 +11,7 @@ declare const __BUILD_ANDROID__: number;
 export const BUILD_ANDROID = __BUILD_ANDROID__;
 const DEPOT = "BebouBaltrou/gestion-pathfinder";
 
-export const VERSION = "1.2.34";
+export const VERSION = "1.2.35";
 const CLE = "gestion-pathfinder.maj-auto";
 
 export type Progression = { recu: number; total: number | null; fini: boolean };
