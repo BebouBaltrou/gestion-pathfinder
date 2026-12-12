@@ -1,0 +1,42 @@
+/* Classes utilitaires partagées par les pages Biens, Bâtiments, Recettes, Organisations.
+   !important : remplace les anciens styles en ligne (même priorité qu'eux). */
+.colonne-2 { grid-column: 2 !important; }
+.contour-bord-fort { border: 1px solid var(--bord-fort) !important; }
+.contour-or { border: 1px solid var(--or) !important; }
+.contour-rouge { border: 1px solid var(--rouge) !important; }
+.couleur-ambre { color: var(--ambre, var(--po)) !important; }
+.couleur-or { color: var(--or) !important; }
+.couleur-or-clair { color: var(--or-clair) !important; }
+.couleur-orange { color: var(--orange) !important; }
+.couleur-po { color: var(--po) !important; }
+.couleur-rouge { color: var(--rouge) !important; }
+.couleur-texte-fort { color: var(--texte-fort) !important; }
+.ecart-10 { gap: 10px !important; }
+.ecart-12 { gap: 12px !important; }
+.ecart-14 { gap: 14px !important; }
+.ecart-16 { gap: 16px !important; }
+.ecart-18 { gap: 18px !important; }
+.ecart-4 { gap: 4px !important; }
+.ecart-6 { gap: 6px !important; }
+.ecart-8 { gap: 8px !important; }
+.hauteur-22 { height: 22px !important; }
+.largeur-160 { width: 160px !important; }
+.largeur-80 { width: 80px !important; }
+.largeur-max-280 { max-width: 280px !important; }
+.largeur-max-300 { max-width: 300px !important; }
+.largeur-max-320 { max-width: 320px !important; }
+.largeur-max-420 { max-width: 420px !important; }
+.largeur-max-460 { max-width: 460px !important; }
+.marge-gauche-0 { margin-left: 0 !important; }
+.marge-gauche-8 { margin-left: 8px !important; }
+.relatif { position: relative !important; }
+.remplissage-0-4 { padding: 0 4px !important; }
+.retrait-18 { padding-left: 18px !important; }
+.sans-marge { margin: 0 !important; }
+.taille-16 { font-size: 16px !important; }
+.taille-17 { font-size: 17px !important; }
+.taille-18 { font-size: 18px !important; }
+.largeur-min-150 { min-width: 150px !important; }
+.bloc-en-ligne { display: inline-block !important; }
+.opacite-40 { opacity: 0.4 !important; }
+.repere-barre { position: absolute !important; top: 0 !important; bottom: 0 !important; width: 1px !important; background: var(--bord-fort) !important; }

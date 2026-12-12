@@ -8,6 +8,7 @@ export const NOTES: NotesVersion[] = [
     version: "1.2.34",
     changements: [
       "Synchronisation Wi-Fi entre le PC et le téléphone par QR code (Paramètres, « Téléphone et synchronisation »).",
+      "Nouvelle présentation par espaces, recherche Ctrl+K, mode table, arbitre de magie et carte de Golarion.",
       "QR code sur le PC pour télécharger l'application Android.",
     ],
   },

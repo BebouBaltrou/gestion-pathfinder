@@ -50,6 +50,8 @@ export type Entete = {
   peutRetablir: boolean;
   derniereAction: string | null;
   pastilles: [string, string][];
+  /** Événements du journal ignorés au chargement (« n° 12 : motif ») ; normalement aucun. */
+  anomalies: string[];
 };
 
 export type FichierCampagne = { nom: string; chemin: string; ouverte: boolean };
@@ -736,6 +738,30 @@ export type VueRecettes = {
 /** Ce qu'un transfert déplace (l'Influence ne se transfère pas, GC p. 81). */
 export type RessourceTransfert = "po" | "marchandises" | "travail" | "magie";
 
+/** Un résultat de la recherche de règles (palette Ctrl+K) : textes et sources du livre. */
+export type ResultatRegle = {
+  genre: "etat" | "sort" | "don";
+  cle: string;
+  titre: string;
+  sousTitre: string;
+  source: string | null;
+  details: [string, string][];
+  texte: string;
+};
+
+/** Règles en suspens des documents de travail (`docs/POINTS_A_CONFIRMER_*.md`). */
+export type StatutPointDoc = "aConfirmer" | "aValider" | "tranche" | "sur" | "note";
+export type PointDoc = { domaine: string; fichier: string; section: string; numero: string; texte: string; statut: StatutPointDoc };
+export type SuiviPoints = { points: PointDoc[]; aConfirmer: number; aValider: number; tranches: number };
+
+/** Arbitre de magie (contresort, dissipation, résistance à la magie), calculé par le cœur. */
+export type DemandeMagie =
+  | { genre: "identifier"; total: number; niveau_sort: number }
+  | { genre: "dissiper"; d20: number; nls: number; effets: [string, number][] }
+  | { genre: "contrer"; d20: number; nls: number; nls_adverse: number; supreme: boolean }
+  | { genre: "resistance"; d20: number; nls: number; rm: number };
+export type ResultatMagie = { reussi: boolean; total: number; dd: number; effetDissipe: string | null; explication: string[]; source: string };
+
 declare const __MOCK__: boolean;
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -849,6 +875,11 @@ export const api = {
 
   pageHistorique: () => appeler<PageHistorique | null>("page_historique"),
   pagePoints: () => appeler<PagePoints>("page_points"),
+  suiviPoints: () => appeler<SuiviPoints>("suivi_points"),
+  ouvrirCarte: (url: string) => appeler<void>("ouvrir_carte", { url }),
+  arbitreMagie: (demande: DemandeMagie) => appeler<ResultatMagie>("arbitre_magie", { demande }),
+  resumePeriode: (du: number, au: number) => appeler<string | null>("resume_periode", { du, au }),
+  rechercherRegles: (requete: string) => appeler<ResultatRegle[]>("rechercher_regles", { requete }),
   pageReferentiel: () => appeler<PageReferentiel>("page_referentiel"),
   pageParametres: () => appeler<PageParametres | null>("page_parametres"),
   pageModeles: () => appeler<PageModeles>("page_modeles"),
@@ -1067,6 +1098,47 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
   if (inventaire) return inventaire;
   const date = (j: number) => `${["lunedi", "marnedi", "mercantdi", "juredi", "ventdi", "astredi", "solardi"][j % 7]} ${j - 10} Rova 4712 AR`;
   switch (cmd) {
+    case "ouvrir_carte":
+      window.open(String(args?.url ?? ""), "_blank");
+      return Promise.resolve();
+    case "arbitre_magie":
+      return Promise.resolve<ResultatMagie>({ reussi: true, total: 19, dd: 17, effetDissipe: "Vol", explication: ["(aperçu) Test de dissipation : 19 contre DD 17."], source: "(aperçu)" });
+    case "resume_periode":
+      return Promise.resolve(`# Résumé de séance
+
+Du **jour ${args?.du}** au **jour ${args?.au}** : 2 opération(s).
+
+## Jour ${args?.du} — (aperçu)
+
+- Jour suivant
+- Recettes encaissées (exemple)
+`);
+    case "page_historique":
+      return Promise.resolve<PageHistorique>({
+        annulees: [],
+        journal: [
+          { numero: 14, jour: 24, date: "juredi 14 Rova 4712 AR", texte: "Recettes encaissées à Sandpoint (exemple)" },
+          { numero: 13, jour: 24, date: "juredi 14 Rova 4712 AR", texte: "Lyra lance Projectile magique (exemple)" },
+          { numero: 12, jour: 23, date: "mercantdi 13 Rova 4712 AR", texte: "Jour suivant" },
+          { numero: 11, jour: 20, date: "lunedi 10 Rova 4712 AR", texte: "Construction du Bar commencée (exemple)" },
+        ],
+      });
+    case "page_points":
+      return Promise.resolve<PagePoints>({ avertissementsMasques: false, controles: [], total: 0, ouverts: 0, points: [] });
+    case "suivi_points":
+      return Promise.resolve<SuiviPoints>({
+        aConfirmer: 1,
+        aValider: 1,
+        tranches: 1,
+        points: [
+          { domaine: "Combat", fichier: "(aperçu)", section: "Santé (exemple)", numero: "6", texte: "Point d'exemple **à confirmer**.", statut: "aConfirmer" },
+          { domaine: "Sorts", fichier: "(aperçu)", section: "Exemple", numero: "3", texte: "Lecture d'exemple.", statut: "aValider" },
+          { domaine: "Fiches", fichier: "(aperçu)", section: "Exemple", numero: "4", texte: "Décision d'exemple.", statut: "tranche" },
+          { domaine: "Combat", fichier: "(aperçu)", section: "Santé (exemple)", numero: "1", texte: "Règle sûre d'exemple.", statut: "sur" },
+        ],
+      });
+    case "rechercher_regles":
+      return Promise.resolve(reglesExemple(String(args?.requete ?? "")));
     case "etat_app":
       return Promise.resolve<EtatApp>({
         entete: {
@@ -1077,6 +1149,7 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
           peutRetablir: false,
           derniereAction: "Jour suivant",
           pastilles: [["recettes", `${jourSimule - 15} j`]],
+          anomalies: [],
         },
         campagnes: [
           { nom: "L'Éveil des Seigneurs des Runes", chemin: "/a.json", ouverte: true },
@@ -1308,4 +1381,15 @@ function simule(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
     default:
       return Promise.resolve(ok(`(aperçu) ${cmd}`));
   }
+}
+
+/** Aperçu seulement : trois fiches d'exemple (les vraies viennent du Manuel des joueurs). */
+function reglesExemple(requete: string): ResultatRegle[] {
+  const tout: ResultatRegle[] = [
+    { genre: "etat", cle: "bleed", titre: "Saignement", sousTitre: "État préjudiciable", source: "(aperçu)", details: [], texte: "Texte d'exemple de l'état." },
+    { genre: "sort", cle: "Slow", titre: "Lenteur", sousTitre: "Transmutation · Bar 3, Ens/Mag 3", source: "(aperçu)", details: [["Portée", "courte"], ["Durée", "1 round/niveau"]], texte: "Texte d'exemple du sort." },
+    { genre: "don", cle: "Power Attack", titre: "Attaque en puissance", sousTitre: "Don d'exemple", source: "(aperçu)", details: [["Conditions", "For 13"]], texte: "Texte d'exemple du don." },
+  ];
+  const q = requete.trim().toLowerCase();
+  return q.length < 2 ? [] : tout.filter((r) => r.titre.toLowerCase().includes(q) || r.cle.toLowerCase().includes(q));
 }

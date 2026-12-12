@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Outils } from "../App";
 import { api, PageModeles } from "../api";
+import { confirmer } from "../composants/Confirmation";
 
 /** Tous les modèles personnels (bâtiments et organisations), toutes campagnes confondues. */
 export function Modeles({ outils }: { outils: Outils }) {
@@ -11,7 +12,7 @@ export function Modeles({ outils }: { outils: Outils }) {
   }, [outils.version]);
 
   const supprimer = async (id: string, nom: string, genre: "batiment" | "organisation") => {
-    if (!window.confirm(`Supprimer le modèle « ${nom} » ? Les bâtiments déjà construits ne sont pas touchés.`)) return;
+    if (!(await confirmer(`Supprimer le modèle « ${nom} » ? Les bâtiments déjà construits ne sont pas touchés.`, { titre: "Supprimer le modèle", ok: "Supprimer", danger: true }))) return;
     const r = await outils.agir(genre === "batiment" ? api.supprimerModeleBatiment(id) : api.supprimerModeleOrganisation(id));
     if (r?.ok) setPage(null);
   };

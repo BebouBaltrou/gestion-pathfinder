@@ -4,6 +4,8 @@ import { App } from "./App";
 import { autotest } from "./autotest";
 import "./style.css";
 import "./themes.css";
+import "./lecture-table.css";
+import "./impression.css";
 import { appliquerThemeEnregistre } from "./composants/Apparence";
 import { api } from "./api";
 

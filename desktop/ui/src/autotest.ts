@@ -254,6 +254,14 @@ export async function autotest(): Promise<void> {
     verifier((await api.listeNotes({ genre: "journal", rubrique: "pnj" })).length === 1, "notes du journal par rubrique");
     verifier((await api.chronologie({ sources: ["note-mj"] })).length === 1, "chronologie filtrée par source");
     verifier((await api.chronologie({ sources: [] })).some((l) => l.source === "inventaire"), "chronologie : actions d'inventaire");
+    // V2 : recherche de règles, suivi des points en suspens, résumé de séance
+    verifier((await api.rechercherRegles("saignement")).some((r) => r.genre === "etat" && !!r.source), "recherche de règles : un état du livre avec sa source");
+    verifier((await api.rechercherRegles("acid splash")).some((r) => r.genre === "sort"), "recherche de règles : un sort par son nom anglais");
+    verifier((await api.suiviPoints()).points.length > 0, "suivi des règles en suspens lu");
+    verifier(((await api.resumePeriode(0, 9999)) ?? "").includes("Résumé de séance"), "résumé de séance préparé");
+    verifier((await api.etatApp()).entete?.anomalies.length === 0, "aucun événement ignoré au rechargement");
+    const dissip = await api.arbitreMagie({ genre: "dissiper", d20: 12, nls: 7, effets: [["Peau de pierre", 12], ["Vol", 6]] });
+    verifier(dissip.effetDissipe === "Vol", "arbitre de magie : exemple du livre (le vol est dissipé)");
     await pause(1500);
     const titre = document.querySelector("h1")?.textContent ?? "";
     verifier(titre.length > 0, `interface affichée (titre : « ${titre} »)`);

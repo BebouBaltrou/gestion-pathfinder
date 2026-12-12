@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api } from "../api";
+import { dispositionEnregistree, enregistrerDisposition, type Disposition } from "../navigation";
 
 export const THEMES: { id: string; nom: string; sous: string; couleurs: string[] }[] = [
   { id: "carnet", nom: "Carnet de voyage", sous: "Clair, papier et encre sépia (par défaut)", couleurs: ["#f3ead6", "#faf3e2", "#8c2f1f", "#9a6b12"] },
@@ -36,6 +37,14 @@ export const VISIONS: { id: string; nom: string; sous: string }[] = [
 
 const CLE_VISION = "gestion-pathfinder.daltonisme";
 
+// Lecture à la table : aucun texte sous 13 px, boutons d'action plus grands (voir lecture-table.css).
+const CLE_LECTURE = "gestion-pathfinder.lecture";
+
+function appliquerLecture(table: boolean) {
+  if (table) document.documentElement.dataset.lecture = "table";
+  else delete document.documentElement.dataset.lecture;
+}
+
 function appliquerVision(id: string) {
   if (id) document.documentElement.dataset.daltonisme = id;
   else delete document.documentElement.dataset.daltonisme;
@@ -50,7 +59,13 @@ function facteurEchelle(id: string): number {
 }
 
 export function appliquerEchelle(id: string) {
-  document.documentElement.style.zoom = String(facteurEchelle(id));
+  const facteur = facteurEchelle(id);
+  const racine = document.documentElement;
+  racine.style.zoom = String(facteur);
+  // Les règles « @media » ignorent ce zoom : on donne donc à la mise en page la largeur réellement
+  // disponible (en pixels de la page), pour que la barre du haut se replie au lieu de déborder de l'écran.
+  const utile = window.innerWidth / facteur;
+  racine.dataset.largeur = utile < 1000 ? "tres-etroit" : utile < 1320 ? "etroit" : utile < 1600 ? "moyen" : "large";
 }
 
 function echelleEnregistree(): string {
@@ -66,6 +81,7 @@ export function appliquerThemeEnregistre() {
     const t = window.localStorage.getItem(CLE) ?? THEME_PAR_DEFAUT;
     if (t) document.documentElement.dataset.theme = t;
     appliquerVision(window.localStorage.getItem(CLE_VISION) ?? "");
+    appliquerLecture(window.localStorage.getItem(CLE_LECTURE) === "table");
   } catch {
     document.documentElement.dataset.theme = THEME_PAR_DEFAUT;
   }
@@ -92,6 +108,21 @@ export function Apparence() {
     appliquerVision(id);
     try {
       window.localStorage.setItem(CLE_VISION, id);
+    } catch {
+      /* sans stockage, le choix ne dure que jusqu'à la fermeture */
+    }
+  };
+  const [disposition, setDisposition] = useState<Disposition>(dispositionEnregistree);
+  const choisirDisposition = (d: Disposition) => {
+    setDisposition(d);
+    enregistrerDisposition(d);
+  };
+  const [lecture, setLecture] = useState(() => document.documentElement.dataset.lecture === "table");
+  const choisirLecture = (table: boolean) => {
+    setLecture(table);
+    appliquerLecture(table);
+    try {
+      window.localStorage.setItem(CLE_LECTURE, table ? "table" : "");
     } catch {
       /* sans stockage, le choix ne dure que jusqu'à la fermeture */
     }
@@ -158,6 +189,32 @@ export function Apparence() {
             {e.nom}
           </button>
         ))}
+      </div>
+      <h2>Disposition</h2>
+      <p className="doux">
+        « Espaces » range les pages par usage (Ce soir, Table, Héros, Domaines, Chronique, Bibliothèque) dans la barre du
+        haut ; « Classique » garde la longue barre latérale d'origine.
+      </p>
+      <div className="segments" role="radiogroup" aria-label="Disposition">
+        <button role="radio" aria-checked={disposition === "espaces"} className={disposition === "espaces" ? "actif" : ""} onClick={() => choisirDisposition("espaces")}>
+          Espaces (nouvelle)
+        </button>
+        <button role="radio" aria-checked={disposition === "classique"} className={disposition === "classique" ? "actif" : ""} onClick={() => choisirDisposition("classique")}>
+          Classique (barre latérale)
+        </button>
+      </div>
+      <h2>Lecture à la table</h2>
+      <p className="doux">
+        Pour jouer avec l'écran posé sur la table ou une tablette : aucun texte n'est plus petit que 13 pixels et les
+        petits boutons d'action sont agrandis. Se combine avec la taille de l'affichage.
+      </p>
+      <div className="segments" role="radiogroup" aria-label="Lecture à la table">
+        <button role="radio" aria-checked={!lecture} className={!lecture ? "actif" : ""} onClick={() => choisirLecture(false)}>
+          Normale
+        </button>
+        <button role="radio" aria-checked={lecture} className={lecture ? "actif" : ""} onClick={() => choisirLecture(true)}>
+          À la table (textes agrandis)
+        </button>
       </div>
     </section>
   );

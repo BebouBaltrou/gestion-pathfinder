@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Outils } from "../App";
 import { api, PageParametres } from "../api";
 import { icones } from "../icones";
+import { confirmer } from "../composants/Confirmation";
 
 export function Campagnes({ outils }: { outils: Outils }) {
   const [nom, setNom] = useState("");
@@ -145,8 +146,8 @@ export function Campagnes({ outils }: { outils: Outils }) {
               <button
                 className="bouton discret danger"
                 title="Range la campagne dans le dossier « corbeille »"
-                onClick={() => {
-                  if (window.confirm(`Supprimer la campagne « ${c.nom} » ?\n\nSes personnages, localités et tout son historique disparaissent de la liste. Le fichier est rangé dans le sous-dossier « corbeille » du dossier des campagnes : vous pouvez l'y récupérer à la main.`)) {
+                onClick={async () => {
+                  if (await confirmer(`Supprimer la campagne « ${c.nom} » ?\n\nSes personnages, localités et tout son historique disparaissent de la liste. Le fichier est rangé dans le sous-dossier « corbeille » du dossier des campagnes : vous pouvez l'y récupérer à la main.`, { titre: "Supprimer la campagne", ok: "Supprimer", danger: true })) {
                     outils.agir(api.supprimerCampagne(c.chemin));
                   }
                 }}

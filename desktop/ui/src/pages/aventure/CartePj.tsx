@@ -58,8 +58,8 @@ export function CartePj({
       )}
       {onSante && (
         <div className="rangee-boutons">
-          <button className="bouton mini" onClick={() => onSante("degats")}>Prendre des dégâts</button>
-          <button className="bouton mini" onClick={() => onSante("soin")}>Se soigner</button>
+          <button className="bouton mini action-degats" onClick={() => onSante("degats")}>Prendre des dégâts</button>
+          <button className="bouton mini action-soin" onClick={() => onSante("soin")}>Se soigner</button>
           <button className="bouton mini" onClick={() => onSante("temp")}>PV temporaires</button>
           <button className={"bouton mini" + (pj.degatsContinus ? " danger" : "")} onClick={() => onSante("continu")}>
             {pj.degatsContinus ? "Dégâts continus : en cours" : "Dégâts continus"}

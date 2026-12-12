@@ -131,6 +131,12 @@ export const icones: Record<string, (p: P) => ReactElement> = {
       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
     </Icone>
   ),
+  accueil: (p) => (
+    <Icone {...p}>
+      <path d="M12 3c-1.5 2.2-3 3.4-3 5.6A3 3 0 0 0 12 11.6a3 3 0 0 0 3-3C15 6.4 13.5 5.2 12 3z" />
+      <path d="M5 21h14M7 21l1.2-6.5h7.6L17 21M9.5 14.5V12.6M14.5 14.5V12.6" />
+    </Icone>
+  ),
   calendrier: (p) => (
     <Icone {...p}>
       <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -177,6 +183,40 @@ export const icones: Record<string, (p: P) => ReactElement> = {
     <Icone {...p}>
       <path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3" />
       <path d="M7 15h10" />
+    </Icone>
+  ),
+  recherche: (p) => (
+    <Icone {...p}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20 20-4.2-4.2" />
+    </Icone>
+  ),
+  livre: (p) => (
+    <Icone {...p}>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+      <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+    </Icone>
+  ),
+  adversaires: (p) => (
+    <Icone {...p}>
+      <path d="M12 3c4 0 7 2.6 7 6.5 0 2.4-1.2 4.1-2.8 5.1V18h-8.4v-3.4C6.2 13.6 5 11.9 5 9.5 5 5.6 8 3 12 3z" />
+      <path d="M9.5 10.5h.01M14.5 10.5h.01M10 21v-3M14 21v-3" />
+    </Icone>
+  ),
+  magie: (p) => (
+    <Icone {...p}>
+      <path d="m4 20 10-10M14 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM19 13l.6 1.4L21 15l-1.4.6L19 17l-.6-1.4L17 15l1.4-.6z" />
+    </Icone>
+  ),
+  de: (p) => (
+    <Icone {...p}>
+      <path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z" />
+      <path d="M3.5 7.5 12 12.5l8.5-5M12 12.5v9" />
+    </Icone>
+  ),
+  eclair: (p) => (
+    <Icone {...p}>
+      <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
     </Icone>
   ),
   fermer: (p) => (

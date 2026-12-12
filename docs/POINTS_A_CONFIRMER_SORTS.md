@@ -73,3 +73,12 @@ Calculées dans `crates/combat/src/stats_sorts.rs` d'après le texte du sort du 
 
 Après le lancement, le journal de combat rappelle ces statistiques (une ligne par sort lancé).
 Pas encore fait : afficher ces statistiques sur la fiche (liste des sorts connus), hors combat.
+
+## Arbitre de magie : contresort, dissipation, résistance à la magie (relevé du 04/12/2026, Manuel des joueurs VF)
+
+| # | Règle | Implémentation | Statut |
+|---|---|---|---|
+| M1 | Contresort (p. 207-208) : action préparée ; identifier le sort par un test d'Art de la magie DD 15 + niveau du sort (action libre) ; lancer le même sort : les deux s'annulent si la cible est à portée ; la métamagie ne compte pas | Page « Arbitre de magie » : vérification du DD d'identification ; le lancement du sort reste à jouer | lecture à valider |
+| M2 | Dissipation de la magie (p. 287-288) : test 1d20 + NLS contre DD 11 + NLS de l'effet ; effets essayés du plus haut au plus bas NLS, le premier battu prend fin ; réussite automatique contre ses propres sorts | Dissipation ciblée avec l'exemple du livre (peau de pierre / vol) en test. Le livre écrit « moins de 16 » pour ne rien dissiper alors que le DD du vol est 17 : coquille probable, on applique 17 | lecture à valider |
+| M3 | Contresort par dissipation (p. 288) : pas d'identification, réussite non automatique (test de dissipation) ; dissipation suprême en contresort : +4 au test | Test de dissipation contre DD 11 + NLS du lanceur adverse ; case « suprême » = +4 | lecture à valider |
+| M4 | Résistance à la magie (p. 12 et 217) : test de niveau de lanceur de sorts contre DD = RM ; ne s'applique en général qu'aux sorts qui ciblent directement la créature | Formule du test (1d20 + NLS) déduite des p. 207 et 287, le glossaire ne l'écrit pas : **point à confirmer** | point à confirmer |

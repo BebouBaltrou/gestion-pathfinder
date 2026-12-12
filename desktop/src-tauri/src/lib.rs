@@ -593,6 +593,104 @@ fn page_historique(s: S) -> Option<vues::historique::PageHistorique> {
         .map(|c| vues::historique::page_historique(c, &r))
 }
 
+/// Palette Ctrl+K : sorts, dons et états du Manuel des joueurs (textes et sources du livre).
+#[tauri::command]
+fn rechercher_regles(requete: String) -> Vec<vues::recherche::ResultatRegle> {
+    vues::recherche::rechercher_regles(&requete, 30)
+}
+
+/// Ouvre la carte de Golarion (PathfinderWiki) dans une fenêtre à part de l'application : intégrée
+/// dans une page, la carte ne charge pas ses tuiles. Asynchrone : créer une fenêtre dans une commande
+/// synchrone bloque sous Windows.
+#[tauri::command]
+async fn ouvrir_carte(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    if !url.starts_with("https://map.pathfinderwiki.com/") {
+        return Err("Adresse de carte non reconnue.".into());
+    }
+    // téléphone : pas de seconde fenêtre, la carte s'ouvre dans le navigateur
+    #[cfg(mobile)]
+    {
+        use tauri_plugin_opener::OpenerExt;
+        app.opener()
+            .open_url(url, None::<&str>)
+            .map_err(|e| e.to_string())
+    }
+    #[cfg(desktop)]
+    {
+        let adresse = tauri::Url::parse(&url).map_err(|e| e.to_string())?;
+        if let Some(fenetre) = tauri::Manager::get_webview_window(&app, "carte") {
+            fenetre.navigate(adresse).map_err(|e| e.to_string())?;
+            fenetre.set_focus().map_err(|e| e.to_string())?;
+            return Ok(());
+        }
+        tauri::WebviewWindowBuilder::new(&app, "carte", tauri::WebviewUrl::External(adresse))
+            .title("Carte de Golarion — PathfinderWiki")
+            .inner_size(1280.0, 860.0)
+            .build()
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+}
+
+/// Demande à l'arbitre de magie (contresort, dissipation, résistance à la magie).
+#[derive(serde::Deserialize)]
+#[serde(tag = "genre", rename_all = "camelCase")]
+enum DemandeMagie {
+    Identifier {
+        total: i32,
+        niveau_sort: u32,
+    },
+    Dissiper {
+        d20: u32,
+        nls: u32,
+        effets: Vec<(String, u32)>,
+    },
+    Contrer {
+        d20: u32,
+        nls: u32,
+        nls_adverse: u32,
+        supreme: bool,
+    },
+    Resistance {
+        d20: u32,
+        nls: u32,
+        rm: u32,
+    },
+}
+
+/// Arbitre de magie : comparaisons du Manuel des joueurs, avec explication et source.
+#[tauri::command]
+fn arbitre_magie(demande: DemandeMagie) -> vues::magie::ResultatMagie {
+    use vues::magie::*;
+    match demande {
+        DemandeMagie::Identifier { total, niveau_sort } => identifier_sort(total, niveau_sort),
+        DemandeMagie::Dissiper { d20, nls, effets } => dissipation_ciblee(d20, nls, &effets),
+        DemandeMagie::Contrer {
+            d20,
+            nls,
+            nls_adverse,
+            supreme,
+        } => contresort_par_dissipation(d20, nls, nls_adverse, supreme),
+        DemandeMagie::Resistance { d20, nls, rm } => test_resistance_magie(d20, nls, rm),
+    }
+}
+
+/// Résumé de séance (Markdown) des opérations entre deux jours de campagne.
+#[tauri::command]
+fn resume_periode(s: S, du: u32, au: u32) -> Option<String> {
+    let mut x = session(&s);
+    let r = x.r.clone();
+    x.campagne
+        .as_mut()
+        .map(|c| vues::historique::resume_periode(c, &r, du, au))
+}
+
+/// Règles en suspens relevées dans les documents de travail (`docs/POINTS_A_CONFIRMER_*.md`).
+#[tauri::command]
+fn suivi_points() -> vues::suivi_points::SuiviPoints {
+    vues::suivi_points::suivi_points()
+}
+
 #[tauri::command]
 fn page_points(s: S) -> vues::points::PagePoints {
     let x = session(&s);
@@ -944,6 +1042,11 @@ pub fn run() {
             recruter_partisan,
             page_historique,
             page_points,
+            rechercher_regles,
+            suivi_points,
+            resume_periode,
+            arbitre_magie,
+            ouvrir_carte,
             page_referentiel,
             page_parametres,
             page_modeles,

@@ -10,7 +10,8 @@ import { ListeObjets } from "./inventaire/ListeObjets";
 import { prendreDemande } from "../lien-interne";
 
 /** Inventaire et équipement des personnages : conteneurs, objets, poids, vue « RPG » de l'équipement. */
-export function Inventaire({ outils }: { outils: Outils }) {
+/** Inventaires des personnages. Avec `pj`, la page est intégrée à la fiche de ce héros (sans titre ni onglets). */
+export function Inventaire({ outils, pj }: { outils: Outils; pj?: number }) {
   const [page, setPage] = useState<PageInventaire | null>(null);
   const [racine, setRacine] = useState<number | null>(null);
   const [mode, setMode] = useState<"inventaire" | "equipement">("inventaire");
@@ -25,8 +26,11 @@ export function Inventaire({ outils }: { outils: Outils }) {
   }, [outils.version]);
 
   const inventaire = useMemo(
-    () => page?.inventaires.find((i) => i.racine === racine) ?? page?.inventaires[0] ?? null,
-    [page, racine],
+    () =>
+      pj !== undefined
+        ? (page?.inventaires.find((i) => i.refProprietaire === `PJ-${pj}`) ?? null)
+        : (page?.inventaires.find((i) => i.racine === racine) ?? page?.inventaires[0] ?? null),
+    [page, racine, pj],
   );
 
   useEffect(() => {
@@ -94,6 +98,8 @@ export function Inventaire({ outils }: { outils: Outils }) {
 
   return (
     <div className="page page-inventaire">
+      {pj === undefined && (
+      <>
       <div className="titre-page">
         <h1>Inventaire</h1>
         <p>Les objets des personnages, leurs conteneurs, leur poids et ce qu'ils portent. Les poids, les capacités et les emplacements viennent du moteur de règles.</p>
@@ -111,8 +117,18 @@ export function Inventaire({ outils }: { outils: Outils }) {
           </button>
         ))}
       </div>
+      </>
+      )}
 
-      {!inventaire && <p className="doux">Aucun inventaire pour l'instant. Créez celui d'un personnage avec le bouton ci-dessus.</p>}
+      {!inventaire && pj === undefined && <p className="doux">Aucun inventaire pour l'instant. Créez celui d'un personnage avec le bouton ci-dessus.</p>}
+      {!inventaire && pj !== undefined && (
+        <div className="carte vide">
+          <p>Ce héros n'a pas encore d'inventaire.</p>
+          <button className="bouton principal" onClick={() => outils.agir(api.creerInventairePersonnage(pj))}>
+            Créer son inventaire
+          </button>
+        </div>
+      )}
 
       {inventaire && (
         <>

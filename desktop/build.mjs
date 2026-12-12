@@ -28,7 +28,7 @@ await build({
     // numéro de la version Android (0 sur ordinateur) : sert à chercher les mises à jour Android
     __BUILD_ANDROID__: String(Number(process.env.BUILD_ANDROID || "0")),
   },
-  loader: { ".woff2": "file", ".woff": "file" },
+  loader: { ".woff2": "file", ".woff": "file", ".jpg": "file" },
   assetNames: "polices/[name]-[hash]",
   nodePaths: process.env.NODE_PATH ? process.env.NODE_PATH.split(":") : [],
   logLevel: "info",

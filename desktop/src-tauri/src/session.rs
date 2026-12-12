@@ -41,7 +41,8 @@ pub struct FichierCampagne {
 }
 
 pub struct Session {
-    pub r: Referentiel,
+    /// Référentiel officiel, partagé : le copier (`x.r.clone()`) ne copie qu'un pointeur.
+    pub r: std::sync::Arc<Referentiel>,
     pub dossier: PathBuf,
     pub campagne: Option<Campagne>,
     /// Mode simulation : la campagne réelle mise de côté ; `campagne` est alors une copie
@@ -73,7 +74,7 @@ pub fn dossier_campagnes() -> PathBuf {
 impl Session {
     pub fn demarrer() -> Self {
         let mut s = Session {
-            r: regles::referentiel_officiel(),
+            r: std::sync::Arc::new(regles::referentiel_officiel()),
             dossier: dossier_campagnes(),
             campagne: None,
             simulation: None,
@@ -417,7 +418,7 @@ mod tests {
 
     fn session_dans(dossier: &Path) -> Session {
         Session {
-            r: regles::referentiel_officiel(),
+            r: std::sync::Arc::new(regles::referentiel_officiel()),
             dossier: dossier.to_path_buf(),
             campagne: None,
             simulation: None,

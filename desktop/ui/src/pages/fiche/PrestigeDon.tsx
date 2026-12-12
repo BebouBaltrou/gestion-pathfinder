@@ -6,6 +6,7 @@ import type { Outils } from "../../App";
 import { api } from "../../api";
 import { SaisieNombre } from "../../composants/jeu";
 import type { LignePersonnage, PrestigeDonVue } from "../../fiche-types";
+import { confirmer } from "../../composants/Confirmation";
 
 export function PrestigeDon({ outils, pj }: { outils: Outils; pj: LignePersonnage }) {
   const [v, setV] = useState<PrestigeDonVue | null>(null);
@@ -126,8 +127,8 @@ export function PrestigeDon({ outils, pj }: { outils: Outils; pj: LignePersonnag
             <div className="rangee-boutons">
               <button
                 className="bouton danger"
-                onClick={() => {
-                  if (v.acolyte && window.confirm(`${v.acolyte.nom} cesse d'être votre acolyte ? Son personnage et sa fiche sont conservés.`))
+                onClick={async () => {
+                  if (v.acolyte && (await confirmer(`${v.acolyte.nom} cesse d'être votre acolyte ? Son personnage et sa fiche sont conservés.`, { titre: "Délier l'acolyte", ok: "Délier", danger: true })))
                     outils.agir(api.prestigeEvenement({ AcolyteDelie: { acolyte: v.acolyte.id } }));
                 }}
               >
