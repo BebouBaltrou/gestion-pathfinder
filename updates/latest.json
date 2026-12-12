@@ -1,11 +1,11 @@
 {
-  "version": "1.2.33",
+  "version": "1.2.34",
   "notes": "",
-  "pub_date": "2026-11-21T17:17:01.226Z",
+  "pub_date": "2026-12-12T12:22:37.215Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSMWh2V0F6RlZDamdWcnVLZ3VrZktwTTNURWFDV2VrUkYySXAwUmg1THZWc3RxcVZRYXhNOXJ4UG5iVmpINEFrVnhiQzJSSDR0dGxjZ21JVHNscFN6T21BWmlKWDJWUHdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1MjgxMzk2CWZpbGU6R2VzdGlvbiBQYXRoZmluZGVyXzEuMi4zM194NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjMzCjhzK3BxUVQ5NE5MNlI3c1BRdXNzdEtzZ3B0RVlHOXZGMG1wcHJZN3NXY01BMy84T1VSWVdtTWx4N2E1NGw0STBSRVhETkdidDF4Mmw4clBRVk50K0NnPT0K",
-      "url": "https://api.github.com/repos/BebouBaltrou/gestion-pathfinder/releases/assets/776288366"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSMWh2V0F6RlZDam5HV0tWY3JHRElJTGFXRHE1MXBLTUhpblNpUlp6clNVN29tUXNzZ1l0aE9ZS25CdVZnTTJKSU5HVW42RGtDc21QU2VjSFFQSWF0T2F5MHoyNHFidWdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDc4MTM3CWZpbGU6R2VzdGlvbiBQYXRoZmluZGVyXzEuMi4zNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjM0ClQ1ZndJVE5RV2xaZy9hS2VnRE5Vems2VkRScEhEODViOCtzcElNRlQwNXo0emx0N0xuMFkzbDdDNU9LamNZdEhKZ2k1UXdEdmphMkdQeVgxc05qQkFRPT0K",
+      "url": "https://api.github.com/repos/BebouBaltrou/gestion-pathfinder/releases/assets/870002418"
     }
   }
 }
