@@ -1,7 +1,7 @@
 // Synchronisation Wi-Fi entre le PC et le téléphone, et QR code de téléchargement de l'application Android.
 // Le PC affiche un QR code ; le téléphone le scanne. Aucun service extérieur.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Outils } from "../App";
 import { appeler, type Retour } from "../api";
 import { adresseApk, BUILD_ANDROID } from "./MiseAJour";
@@ -39,14 +39,15 @@ function CotePc({ outils }: { outils: Outils }) {
   const [erreur, setErreur] = useState("");
   const [apk, setApk] = useState("");
 
+  // dernier message déjà traité : gardé d'un affichage à l'autre, sinon la notification revient en boucle
+  const precedent = useRef("");
   useEffect(() => () => void appeler("synchro_arreter"), []);
   useEffect(() => {
     if (!code) return;
-    let precedent = "";
     const t = window.setInterval(async () => {
       const m = (await appeler<string | null>("synchro_etat")) ?? "";
-      if (m === precedent) return;
-      precedent = m;
+      if (m === precedent.current) return;
+      precedent.current = m;
       setMessage(m);
       if (m.startsWith("Synchronisation terminée")) {
         void outils.agir(Promise.resolve<Retour>({ ok: true, alerte: false, message: m }));
@@ -81,6 +82,7 @@ function CotePc({ outils }: { outils: Outils }) {
           className="bouton principal"
           onClick={() => {
             setErreur("");
+            precedent.current = "";
             appeler<string>("synchro_demarrer").then(setCode, (e) => setErreur(String(e)));
           }}
         >
