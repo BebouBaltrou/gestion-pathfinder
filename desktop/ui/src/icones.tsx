@@ -1,6 +1,7 @@
 // Icônes au trait (24 × 24), dessinées pour l'application.
 
 import type { ReactElement, ReactNode } from "react";
+import type { Page } from "./App";
 
 type P = { taille?: number };
 
@@ -22,7 +23,8 @@ function Icone({ taille = 18, children }: P & { children: ReactNode }) {
   );
 }
 
-export const icones: Record<string, (p: P) => ReactElement> = {
+// le menu dessine une icône par page : la vérification TypeScript échoue s'il en manque une
+const dessins = {
   aventure: (p) => (
     <Icone {...p}>
       <path d="M14.5 3.5 20.5 3.5 20.5 9.5 11 19" />
@@ -57,6 +59,12 @@ export const icones: Record<string, (p: P) => ReactElement> = {
     <Icone {...p}>
       <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
       <path d="M3 3v5h5M12 7v5l3 2" />
+    </Icone>
+  ),
+  carte: (p) => (
+    <Icone {...p}>
+      <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" />
+      <path d="M9 4v14M15 6v14" />
     </Icone>
   ),
   localites: (p) => (
@@ -229,4 +237,6 @@ export const icones: Record<string, (p: P) => ReactElement> = {
       <path d="M12 5v14M5 12h14" />
     </Icone>
   ),
-};
+} satisfies Record<string, (p: P) => ReactElement> & Record<Page, (p: P) => ReactElement>;
+
+export const icones: Record<string, (p: P) => ReactElement> = dessins;
