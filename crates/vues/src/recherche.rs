@@ -242,6 +242,33 @@ pub fn rechercher_regles(requete: &str, limite: usize) -> Vec<ResultatRegle> {
     trouves.into_iter().take(limite).map(|(_, r)| r).collect()
 }
 
+/// Fiche d'un pouvoir de lignage d'ensorceleur, d'après la source d'une ressource
+/// (« lignage infernal, Hellfire (niveau 9) ») : nom français et texte du livre, sans rien calculer.
+pub fn fiche_pouvoir_lignage(source: &str) -> Option<ResultatRegle> {
+    static J: OnceLock<serde_json::Value> = OnceLock::new();
+    let j = J.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../data/core/fr/ensorceleur.json"))
+            .unwrap_or_default()
+    });
+    let reste = source.strip_prefix("lignage ")?;
+    let (id, reste) = reste.split_once(", ")?;
+    let pouvoir = reste.rsplit_once(" (niveau")?.0;
+    let lignage = &j["lignages"][id];
+    let p = &lignage["pouvoirs"][pouvoir];
+    Some(ResultatRegle {
+        genre: GenreRegle::Etat,
+        cle: pouvoir.to_string(),
+        titre: p["nom"].as_str()?.to_string(),
+        sous_titre: format!(
+            "Pouvoir du lignage {}",
+            lignage["nom"].as_str().unwrap_or(id)
+        ),
+        source: Some("Manuel des joueurs, ensorceleur (lignages)".into()),
+        details: Vec::new(),
+        texte: p["texte"].as_str()?.to_string(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -250,6 +277,13 @@ mod tests {
     fn replier_retire_accents_et_majuscules() {
         assert_eq!(replier("ÉPÉE Bâtarde"), "epee batarde");
         assert_eq!(replier("Cœur"), "coeur");
+    }
+
+    #[test]
+    fn fiche_feu_infernal() {
+        let f = fiche_pouvoir_lignage("lignage infernal, Hellfire (niveau 9)").unwrap();
+        assert!(f.titre.starts_with("Feu infernal"));
+        assert!(f.texte.contains("18 m"));
     }
 
     #[test]

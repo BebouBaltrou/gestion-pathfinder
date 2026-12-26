@@ -1,7 +1,9 @@
 // Carte d'un personnage dans l'aventure ou le combat : santé, états, effets, emplacements de sorts,
 // ressources quotidiennes et objets. Les boutons d'action sont fournis par la page.
 
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
+import { api, type ResultatRegle } from "../../api";
+import { FicheRegle } from "../../composants/FicheRegle";
 import type { EffetVue, ObjetVue, PjAventure, RessourceVue } from "../../aventure-types";
 import { EtatsPuces, Gemmes, JaugePv, ListeEffets, PastilleSante } from "../../composants/jeu";
 
@@ -42,6 +44,11 @@ export function CartePj({
   entete?: ReactNode;
   pied?: ReactNode;
 }) {
+  const [fiche, setFiche] = useState<ResultatRegle | null>(null);
+  const voirPouvoir = async (r: RessourceVue) => {
+    const f = await api.fichePouvoirLignage(r.source).catch(() => null);
+    if (f) setFiche(f);
+  };
   const hors = pj.santeCode === "mort" || pj.santeCode === "mourant" || pj.santeCode === "inconscient";
   return (
     <article className={"carte carte-pj" + (actif ? " actif" : "") + (hors ? " hors-jeu" : "")} aria-label={`Fiche de jeu de ${pj.nom}`}>
@@ -95,9 +102,12 @@ export function CartePj({
                   {r.restantes}/{r.max} {r.unite}
                 </span>
                 {onUtiliserRessource && (
-                  <button className="bouton mini" disabled={r.restantes === 0} onClick={() => onUtiliserRessource(r)}>
+                  <button className="bouton mini" disabled={r.restantes === 0} onClick={() => { onUtiliserRessource(r); void voirPouvoir(r); }}>
                     Utiliser
                   </button>
+                )}
+                {r.source.startsWith("lignage ") && (
+                  <button className="bouton mini discret" onClick={() => void voirPouvoir(r)} title="Voir ce que fait ce pouvoir">ℹ</button>
                 )}
                 {onRendreRessource && r.restantes < r.max && (
                   <button className="bouton mini discret" onClick={() => onRendreRessource(r)}>Rendre 1</button>
@@ -148,6 +158,7 @@ export function CartePj({
         )}
       </div>
       {pied}
+    {fiche && <FicheRegle fiche={fiche} onFermer={() => setFiche(null)} />}
     </article>
   );
 }

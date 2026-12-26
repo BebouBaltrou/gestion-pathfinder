@@ -2,7 +2,8 @@
 // Le cœur contrôle l'emplacement, le sort préparé et le DD, puis enregistre tout d'un bloc.
 
 import { useState } from "react";
-import { api } from "../../api";
+import { api, type ResultatRegle } from "../../api";
+import { FicheRegle } from "../../composants/FicheRegle";
 import type { PjAventure } from "../../aventure-types";
 import { Dialogue } from "../../composants/jeu";
 
@@ -18,14 +19,21 @@ export function DialogueLancerHorsCombat({
   const [sort, setSort] = useState<string | null>(pj.sortsConnus[0]?.nomEn ?? null);
   const [resultat, setResultat] = useState<number | null>(null);
   const [d100, setD100] = useState<number | null>(null);
+  const [fiche, setFiche] = useState<ResultatRegle | null>(null);
 
   const lancer = async () => {
     if (!sort) return;
     const r = await agir(
       api.aventureLancerSort({ pj: pj.id, sort, cibles: [pj.id], resultatDe: resultat, echecArcaniqueD100: d100 }),
     );
-    if (r) onFermer();
+    if (!r) return;
+    // une fois le sort lancé : rappel de ce qu'il fait (texte du livre)
+    const f = (await api.rechercherRegles(sort).catch(() => [] as ResultatRegle[])).find((x) => x.genre === "sort" && x.cle === sort);
+    if (f) setFiche(f);
+    else onFermer();
   };
+
+  if (fiche) return <FicheRegle fiche={fiche} onFermer={onFermer} />;
 
   return (
     <Dialogue

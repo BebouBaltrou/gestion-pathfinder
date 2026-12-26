@@ -599,6 +599,12 @@ fn rechercher_regles(requete: String) -> Vec<vues::recherche::ResultatRegle> {
     vues::recherche::rechercher_regles(&requete, 30)
 }
 
+/// Fiche (texte du livre) d'un pouvoir de lignage, d'après la source de sa ressource.
+#[tauri::command]
+fn fiche_pouvoir_lignage(source: String) -> Option<vues::recherche::ResultatRegle> {
+    vues::recherche::fiche_pouvoir_lignage(&source)
+}
+
 /// Ouvre la carte de Golarion (PathfinderWiki) dans une fenêtre à part de l'application : intégrée
 /// dans une page, la carte ne charge pas ses tuiles. Asynchrone : créer une fenêtre dans une commande
 /// synchrone bloque sous Windows.
@@ -1043,6 +1049,7 @@ pub fn run() {
             page_historique,
             page_points,
             rechercher_regles,
+            fiche_pouvoir_lignage,
             suivi_points,
             resume_periode,
             arbitre_magie,

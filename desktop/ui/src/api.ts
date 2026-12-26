@@ -879,6 +879,7 @@ export const api = {
   ouvrirCarte: (url: string) => appeler<void>("ouvrir_carte", { url }),
   arbitreMagie: (demande: DemandeMagie) => appeler<ResultatMagie>("arbitre_magie", { demande }),
   resumePeriode: (du: number, au: number) => appeler<string | null>("resume_periode", { du, au }),
+  fichePouvoirLignage: (source: string) => appeler<ResultatRegle | null>("fiche_pouvoir_lignage", { source }),
   rechercherRegles: (requete: string) => appeler<ResultatRegle[]>("rechercher_regles", { requete }),
   pageReferentiel: () => appeler<PageReferentiel>("page_referentiel"),
   pageParametres: () => appeler<PageParametres | null>("page_parametres"),
@@ -1322,6 +1323,8 @@ Du **jour ${args?.du}** au **jour ${args?.au}** : 2 opération(s).
     case "combat_action":
       if (JSON.stringify(args?.action).includes("Demarrer")) mockCombat = "encours";
       return Promise.resolve(ok("Action du combat"));
+    case "fiche_pouvoir_lignage":
+      return Promise.resolve(null);
     case "combat_apercu_sort":
       return Promise.resolve(apercuSortExemple(String(args?.sort)));
     case "combat_convocations":
